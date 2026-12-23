@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>BotArena · Sealed bids, open books.</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="ui/duel.css">
+<link rel="stylesheet" href="ui/reports.css">
+<link rel="stylesheet" href="ui/fit.css">
+<link rel="stylesheet" href="ui/versions.css">
+<link rel="stylesheet" href="ui/local.css">
+<script type="module" src="arena.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal"></dialog>
+<output role="status" id="toast" hidden></output>
+<span id="screenName" aria-live="polite"></span>
+<input type="file" id="json" accept=".json" hidden>
+<input type="file" id="module" accept=".js" multiple hidden>
+</body>
+</html>

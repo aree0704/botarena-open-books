@@ -1,0 +1,28 @@
+.custom :is(.rank strong,.loaded,.diff span,.sample span,.outcome b,.running b,.result b){text-transform:none}
+.loaded{max-width:628px;overflow-wrap:anywhere;font-size:24px;text-align:right}
+.loaded b{display:block;margin-bottom:8px}
+.custom .side select{font-size:39px;text-transform:none}
+.custom select{max-width:100%;text-transform:none}
+.custom .result b{font-size:26px;max-width:255px;text-overflow:ellipsis;overflow:hidden}
+.custom .outcome b{font-size:43px;text-overflow:ellipsis;overflow:hidden}
+.custom .ranks,.custom .matrix{overflow:auto}
+.custom .rank strong{font-size:25px;overflow-wrap:anywhere}
+.custom .matrix>div{min-height:380px;height:auto;grid-auto-rows:minmax(36px,1fr)}
+.custom .matrix button{font-size:26px}
+.custom .sample .mini{font-size:30px}
+.custom .sample .rival{font-size:27px}
+.custom .sample .verdict small{font-size:19px}
+.custom .heading>div>h1{text-transform:none}
+.custom .diff b{font-size:26px}
+.why.tied h2{max-width:510px}
+.custom .why h2{font-size:35px;overflow-wrap:anywhere}
+.custom .running b{font-size:19px;overflow-wrap:anywhere}
+.custom .why .advice{font-size:24px;overflow-wrap:anywhere}
+.custom #returned{font-size:18px;max-width:330px;vertical-align:middle;overflow-wrap:anywhere;text-transform:none}
+.custom dialog{overflow-wrap:anywhere}
+.custom .changes button{font-size:23px;min-height:63px;height:auto}
+.custom .changes .diff span{font-size:18px}
+.custom .heading h1{font-size:76px}
+.custom #config select{max-width:265px}
+.custom .side code{font-size:12px}
+.custom .audit{overflow-wrap:anywhere}

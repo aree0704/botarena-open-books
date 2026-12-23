@@ -1,0 +1,30 @@
+.why h2{text-wrap:balance}
+.samples{margin:0 28px;height:373px;border:var(--line);box-shadow:5px 5px var(--ink);background:white}
+.sample{display:grid;grid-template-columns:290px 120px 200px 165px 65px 200px 172px;align-items:center;text-transform:uppercase;text-align:center}
+div.sample{height:40px;background:var(--ink);color:white;font-size:24px}
+button.sample{height:109px;width:100%;border:none;border-bottom:2px solid;padding:0;font-size:38px}
+button.sample:hover{background:var(--yellow)}
+.sample .rival{display:flex;align-items:center;text-align:left;gap:4px}
+.sample .face{width:105px}
+.sample small{font-size:22px;display:block;margin-top:6px;line-height:1}
+.sample .mini{display:grid;justify-items:center;gap:5px;font-size:47px}
+.mini svg{width:180px}
+.mini .s0{color:var(--blue)}
+.mini .s1{color:#cc2a0d}
+.mini i{font-style:normal}
+.verdict{font-size:56px}
+.verdict small{font-size:22px}
+.sample strong{font-size:74px}
+.filters{display:flex;gap:8px;padding:0 28px 12px}
+.filters button{font-size:21px;flex:1}
+.filters button[aria-pressed=true]{background:var(--yellow)}
+.samples p{padding:45px;font-size:32px}
+body[data-screen=versions] .changeTitle{height:96px;padding-top:0}
+body[data-screen=versions] .interface button{font-size:30px}
+body[data-screen=versions] .heading big{font-size:103px}
+body[data-screen=versions] .heading h1.wideName{max-width:578px;overflow-wrap:anywhere;font-size:42px}
+body[data-screen=versions] .heading>div{min-width:0}
+body[data-screen=versions] .heading>b{white-space:nowrap}
+.changes .diff span{font-size:21px}
+.changes button>span,.sample span{overflow-wrap:anywhere}
+.sample .where{font-size:31px}

@@ -1,0 +1,55 @@
+.phase{text-align:right}
+.phase small{display:block;font-size:19px;letter-spacing:.4px;margin-top:3px}
+.why .advice{font-size:42px;line-height:1.05}
+.why.compact h2{font-size:35px}
+.why.compact .advice{font-size:24px}
+.why .advice:has(b){max-width:710px}
+.why .running{gap:16px}
+.why .running b{font-size:22px}
+.developer #returned{font-size:20px;margin-left:6px}
+.developer #visible{height:139px;line-height:1.18}
+.developer section p{font-size:19px}
+.developer section{padding:18px 23px}
+.proofbar{display:grid;grid-template-columns:296px 291px 54px 291px 250px;gap:10px;justify-content:space-between}
+.proofbar button:not(#seedForm button){white-space:nowrap;padding-inline:5px;letter-spacing:-1px}
+.proofbar button.bad{font-size:50px!important}
+.proofbar small{letter-spacing:0;text-align:center}
+.proofbar #seed{width:184px}
+.proofbar #seedForm{gap:0}
+.proofbar #seedForm button{margin:0;border:0}
+.side code{letter-spacing:-.65px;font-size:13px}
+.driver{width:100%}
+.driver .face{min-width:0}
+.total{flex:none}
+.result{white-space:nowrap}
+.ruling.long{font-size:17px;letter-spacing:0;overflow-wrap:anywhere}
+.trackLabel{column-gap:5px}
+.trackLabel strong{font-size:17px;white-space:nowrap}
+.trackLabel b{white-space:nowrap}
+#screenName{position:absolute;width:1px;height:1px;overflow:hidden;left:0;top:0;clip-path:inset(50%)}
+.pairControls{display:flex;justify-content:center;gap:10px;border-top:var(--line);margin-top:18px;padding-top:18px}
+.pairControls button:disabled{background:#e8ecee;cursor:default}
+dialog details{margin-top:20px}
+dialog summary{cursor:pointer}
+.audit{font:500 17px/1.6 Plex}
+body[data-screen=versions] .heading h1.wideName{font-size:58px}
+.changes p{padding:28px}
+.diff b{font-size:34px;white-space:nowrap}
+.diff span{font-size:22px}
+.outcomes{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;margin:0 28px;height:108px}
+.outcomes>span{text-align:center;font-size:68px}
+.outcome{height:108px;padding:2px 8px 9px;line-height:1}
+.outcome small{font-size:30px;display:block}
+.outcome b{display:block;font-size:60px;white-space:nowrap}
+.outcome[aria-pressed=true]{background:var(--yellow);box-shadow:4px 4px var(--ink)}
+.review{display:grid;grid-template-columns:474px 1fr;align-items:center;gap:32px;margin:0 28px;height:284px}
+.receipt{background:white;border:var(--line);box-shadow:5px 5px var(--ink)}
+.receipt>div{display:flex;justify-content:space-between;padding:6px 16px;font-size:27px;border-bottom:2px dashed}
+.receipt .ruler{width:96%;margin:2px auto 7px}
+.review .why h2{margin:0 0 10px}
+.why.tied h2{font-size:66px;max-width:650px;line-height:.97}
+.why.tied .advice{font-size:48px}
+.review .running{margin-top:10px}
+#replayTools{border:var(--line);box-shadow:6px 6px var(--ink);padding:22px}
+#replayTools p{margin:12px 0}
+#replayTools>*:is(select,button){padding:7px;margin-right:6px}
