@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 
 export async function chrome(run) {
-  const root = '/tmp/t1'
+  const root = process.cwd()+'/.work'
   mkdirSync(root,{ recursive:true })
   const dir = mkdtempSync(root+'/chrome-')
   const [bin] = globSync(homedir()+'/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')

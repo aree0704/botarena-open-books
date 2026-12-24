@@ -47,7 +47,7 @@ try {
     await click('[data-diff]')
     await both('.split')
     await act('close')
-    writeFileSync('/tmp/t1/custom.png',await shot('png',95,.6))
+    writeFileSync('.work/custom.png',await shot('png',95,.6))
     await tab(4)
     const invalid=[
       ['throws.js','export default function bid(){throw Error()}',/invalid · exception/],
@@ -56,7 +56,7 @@ try {
       ['state.js','let calls=0; export default () => ++calls',/invalid/]
     ]
     for (const [name,source,pattern] of invalid) {
-      const path='/tmp/t1/'+name
+      const path='.work/'+name
       writeFileSync(path,source)
       await files([path])
       assert.match(await text('#returned'),pattern)

@@ -56,7 +56,7 @@ try {
     if(width===1280&&group===0) {
       await click('[data-diff]')
       await wait(250)
-      writeFileSync('/tmp/t1/pair.png',await shot('png',95,.6))
+      writeFileSync('.work/pair.png',await shot('png',95,.6))
     }
     console.log('Report checks',width,'86 pair cells × 9 seeds and',checked,'paired replays')
   })

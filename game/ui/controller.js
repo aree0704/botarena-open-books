@@ -1,7 +1,7 @@
 import { arena } from './arena.js'
 import { replay, proofDetails } from './replay.js'
 import { leaderboard, pairDetails } from './league.js'
-import { versions, configure, split } from './versions.js'
+import { versions, configure, split, fullCode } from './versions.js'
 import { developer, template } from './developer.js'
 import { workshop } from './workshop.js'
 import { escapeHTML } from './ruler.js'
@@ -154,9 +154,10 @@ export function start(s, engine) {
     if (act==='archive') { s.archive=!s.archive; s.league=engine.league(s.archive); paint() }
     if (act==='list') { s.list=!s.list; s.filter=null; paint() }
     if (act==='configure') show(configure(s))
+    if (act==='code') show(fullCode(s))
   }
   document.addEventListener('click',event=>{
-    const d = event.target.closest('button')?.dataset
+    const d = event.target.closest('button,[data-go],[data-diff]')?.dataset
     if (!d) return
     try {
       if (d.page) go(s.cursor,+d.page)

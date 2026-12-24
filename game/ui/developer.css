@@ -1,0 +1,41 @@
+[data-screen=developer] .heading{height:120px}
+.developer{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:0 26px}
+.developer section{height:478px;background:white;border:4px solid var(--ink);box-shadow:6px 6px var(--ink);padding:16px 23px;position:relative}
+.developer h2{font-size:38px}
+.developer pre{padding:12px 17px;background:var(--ink);color:white;margin:11px 0;font-size:16px}
+.developer p{margin-top:12px;font-size:19px}
+.developer button{background:var(--yellow)}
+.developer select{margin:9px 0 6px;width:100%;padding:4px}
+.inputs{display:flex;gap:12px}
+.inputs label{font-size:21px;flex:1}
+.inputs input{width:100%;padding:3px}
+#visible{height:139px;font-size:14px;line-height:1.18}
+#returned{display:inline-block;margin-left:6px;font-size:20px;text-transform:uppercase}
+.shortcuts{text-align:center;font-size:20px;height:30px;padding-top:4px}
+[data-screen=developer] .interface{height:78px}
+
+/* long names of local files */
+.custom :is(.plate strong,.loaded,.diff span,.sample span,.outcome b,.running b,.result b,.lane u){text-transform:none}
+.loaded{max-width:628px;overflow-wrap:anywhere;font-size:24px;text-align:right}
+.loaded b{display:block;margin-bottom:8px}
+.custom .side select{font-size:39px;text-transform:none}
+.custom select{max-width:100%;text-transform:none}
+.custom .result b{font-size:26px;max-width:255px;text-overflow:ellipsis;overflow:hidden}
+.custom .outcome b{font-size:30px}
+.custom .ranks{overflow:auto hidden}
+.custom .matrix{overflow:auto}
+.custom .plate strong{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.custom .matrix button{font-size:26px}
+.custom .sample .rival{font-size:25px}
+.custom .heading h1{text-transform:none}
+.custom .diff b{font-size:26px}
+.custom .why h2{font-size:30px;overflow-wrap:anywhere}
+.custom .running b{font-size:19px;white-space:normal;overflow-wrap:anywhere}
+.custom .why .advice{font-size:24px;overflow-wrap:anywhere}
+.custom #returned{font-size:18px;max-width:330px;vertical-align:middle;overflow-wrap:anywhere;text-transform:none}
+.custom dialog{overflow-wrap:anywhere}
+.custom .changes button{font-size:23px;min-height:63px;height:auto}
+.custom .changes .diff span{font-size:18px}
+.custom #config select{max-width:265px}
+.custom .audit{overflow-wrap:anywhere}
+.custom .trial>button small{overflow-wrap:anywhere}

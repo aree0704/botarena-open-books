@@ -26,7 +26,7 @@ await chrome(async({open,js,resize,wait,send,shot})=>{
       })`)
       console.log(name,width,layout)
       assert.ok(layout.width<=width+2)
-      if (width===1280&&i===4) writeFileSync('/tmp/t1/dev.png',await shot())
+      if (width===1280&&i===4) writeFileSync('.work/dev.png',await shot())
     }
   }
   await resize()

@@ -1,20 +1,31 @@
-import { face } from './dispatchers.js'
+import { face, coat } from './dispatchers.js'
+
+// Every bot stands on the crates it earned: the height of a stack is its league points.
+function stack(row, i, last, top) {
+  const {bot,w,d,l,average,points} = row
+  const mood = i===0 ? 'win' : i===last ? 'lost' : 'ready'
+  return '<div class="rank" style="--coat:'+coat(bot.id)[1]+';--shade:'+coat(bot.id)[2]+';--rise:'+(top ? points/top : 0).toFixed(3)+'">'+
+    '<div class="stand">'+face(bot.id,0,mood,true)+'<div class="pile"><big>'+points+'</big></div></div>'+
+    '<div class="plate"><i>'+(i+1)+'</i><strong>'+bot.name+'</strong><b>'+w+'<small>W</small> '+d+'<small>D</small> '+l+'<small>L</small></b><span>AVG '+average.toFixed(1)+'</span></div></div>'
+}
 
 export function leaderboard(s) {
   const {table, games, seeds} = s.league
-  return '<div class="heading"><h1>LEADERBOARD</h1><div><strong>'+games.length+' DUELS</strong><br>ROUND ROBIN · BOTH SEATS</div>'+
+  const head = bot => '<b title="'+bot.name+'">'+face(bot.id,0,'head',true)+'</b>'
+  return '<div class="heading"><h1>LEADERBOARD</h1><div class="basis"><strong>'+games.length+' DUELS</strong>ROUND ROBIN · BOTH SEAT ORDERS</div>'+
+    '<div class="points"><b>WIN 3</b><b>DRAW 1</b><b>LOSS 0</b></div>'+
     '<button data-act="archive">'+(s.archive?'CURRENT SIX':'INCLUDE V1 BOTS')+'</button></div>'+
-    '<main class="league"><section class="ranks"><div class="rank"><span>#</span><span></span><span>BOT</span><span>W</span><span>D</span><span>L</span><span>AVG</span><span>PTS</span></div>'+
-    table.map((row,i)=>'<div class="rank"><b>'+String(i+1).padStart(2,'0')+'</b>'+face(row.bot.id,i%2,i===0?'win':'ready')+
-      '<strong>'+row.bot.name+'</strong><b>'+row.w+'</b><b>'+row.d+'</b><b>'+row.l+'</b><span>'+row.average.toFixed(1)+'</span><big>'+row.points+'</big></div>').join('')+
-    '</section><section class="matrix" style="--size:'+(table.length+1)+'"><h2>HEAD TO HEAD</h2><p>Row wins of '+seeds.length+' · Click for replay</p><div><b>VS</b>'+
-    table.map((_,i)=>'<b>'+(i+1)+'</b>').join('')+
-    table.map(({bot,pairs},i)=>'<b>'+(i+1)+'</b>'+table.map(({bot:opp},j)=>{
+    '<main class="league"><section class="ranks '+(table.length>6?'many':'')+'" style="--count:'+table.length+'">'+
+    table.map((row,i)=>stack(row,i,table.length-1,table[0].points)).join('')+
+    (table.length>6?'':'<p class="idea"><b>'+table[0].bot.name+'</b> '+table[0].bot.idea.replace(/^./,c=>c.toLowerCase())+'</p>')+
+    '</section><section class="matrix" style="--size:'+(table.length+1)+'"><h2>HEAD TO HEAD</h2><p>Row’s wins in '+seeds.length+' duels · click to replay</p><div><span></span>'+
+    table.map(({bot})=>head(bot)).join('')+
+    table.map(({bot,pairs},i)=>head(bot)+table.map(({bot:opp},j)=>{
       const p = pairs[opp.id]
-      if (!p) return '<span>—</span>'
+      if (!p) return '<span class="self"></span>'
       return '<button data-pair="'+i+'-'+j+'" class="'+(p.w>p.l?'higher':p.w<p.l?'lower':'level')+'" title="'+bot.name+' vs '+opp.name+' · '+p.w+'W '+p.d+'D '+p.l+'L">'+p.w+'</button>'
     }).join('')).join('')+'</div></section></main>'+
-    '<div class="notes">WIN 3　 DRAW 1　 LOSS 0　 /　 TIES BY AVERAGE SCORE <code>SEEDS　'+seeds.join('　')+'</code></div>'
+    '<div class="notes"><b>EQUAL POINTS: HIGHER AVERAGE SCORE LEADS</b><code>SEEDS '+seeds.join(' ')+'</code></div>'
 }
 
 export function pairDetails(s,pair) {

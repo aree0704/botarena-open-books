@@ -1,5 +1,6 @@
 import { whatIfOneBidChanges } from '../replay/what-if-one-bid-changes.js'
-import { bidLabel, escapeHTML, pad, valid } from './ruler.js'
+import { bidLabel, escapeHTML, pad, to, valid } from './ruler.js'
+import { leadChart } from './lead-chart.js'
 import { bot } from '../bots/roster.js'
 
 export function tryBid(s,seat,text) {
@@ -31,17 +32,19 @@ export function trialSummary(s) {
   const {index,log,hash,next,seat,bid}=s.trial
   const original=s.log.entries[index], row=log.entries[index]
   const offer=row.bids[seat-1]
-  const question=s.name(offer.id)+(bid===null?' passes':' bids '+bid)+'?'
+  const question=s.name(offer.id)+(bid===null?' passes':' bids '+bid)
   const reason=valid(offer)||bid===null?'':' · '+offer.reason
-  const final=log.bots.map(s.name).join(' / ')
-  const verdict=log.victor?s.name(log.victor)+' wins':'draw'
+  const verdict=l=>l.victor?s.name(l.victor)+' wins':'Draw'
+  const flips=s.log.victor!==log.victor
   const effect=next===-1?'No later bid changes':'First bid change · #'+pad(log.entries[next].order)
+  const was=original.bids[seat-1]
   return '<section class="trial"><button data-act="what" title="Change the bid">'+
-    '<small>WHAT IF</small><b class="'+(question.length>18?'long':'')+'">'+question+'</b>'+
-    '<small>#'+pad(row.order)+' WINNER　'+winner(s,original)+' → '+winner(s,row)+reason+'</small></button>'+
-    '<button data-act="effects" title="See before and after"><small>FINAL · '+final+'</small>'+
-    '<b>'+s.log.totals.join('–')+' → '+log.totals.join('–')+'</b><small>'+verdict+' · '+effect+' ↗</small></button>'+
-    '<div><button data-act="effects" title="Full changed hash">WHAT IF #'+hash.slice(0,8)+'</button><button data-act="restore">↶ ORIGINAL</button></div></section>'
+    '<small>WHAT IF</small><b class="'+(question.length>15?'long':'')+'">'+question+'?</b>'+
+    '<small>NOT '+bidLabel(was)+' ON ORDER '+pad(row.order)+reason+'</small></button>'+
+    leadChart(s.log,s.name,s.cursor,s.trial)+
+    '<div><button data-act="effects" class="'+(flips?'flips':'')+'" title="See before and after"><small>'+verdict(s.log).toUpperCase()+' BEFORE, NOW</small><b>'+verdict(log)+'</b>'+
+    '<strong>'+s.log.totals.join('–')+to+log.totals.join('–')+'</strong><small>'+effect+' ↗</small></button>'+
+    '<p><button data-act="effects" title="Full changed hash">WHAT IF #'+hash.slice(0,8)+'</button><button data-act="restore">↶ ORIGINAL</button></p></div></section>'
 }
 
 export function effects(s) {

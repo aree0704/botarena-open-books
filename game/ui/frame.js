@@ -6,13 +6,13 @@ const hints = 'SPACE Play or pause　 ← → Step　 HOME / END First or last�
 
 function highlights(s) {
   const leader=s.league.table[0]
-  const {x,y,delta,count}=s.comparison
+  const {x,y,delta,changed}=s.comparison
   const pair=y.id+'1'===x.id ? y.name+' v1 → v2' : x.name+' → '+y.name
-  return '<div class="highlights"><button data-page="2"><small>LEAGUE LEADER</small>'+
-    face(leader.bot.id,0,'win')+'<b>'+leader.bot.name+'</b><strong>'+leader.points+' PTS</strong>'+
-    '<small>IN '+s.league.games.length+' DUELS ↗</small></button>'+
+  return '<div class="highlights"><button data-page="2"><small>LEAGUE #1</small>'+
+    face(leader.bot.id,0,'head',true)+'<b>'+leader.bot.name.toUpperCase()+'</b><strong>'+leader.points+' PTS</strong>'+
+    '<small>'+s.league.games.length+' DUELS ↗</small></button>'+
     '<button data-page="3"><small>VERSIONS</small><b>'+pair+'</b><strong>'+(delta>0?'+':'')+delta+
-    ' PTS</strong><small>OVER '+count+' ORDERS ↗</small></button></div>'
+    ' PTS</strong><small>'+changed.length+' ORDERS CHANGED ↗</small></button></div>'
 }
 
 export function frame(s, content) {

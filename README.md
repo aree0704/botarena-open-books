@@ -10,7 +10,9 @@
 
 Run `node serve.ts` with Node 22.18 or newer and open http://localhost:8080/ in Chrome. The static app in `game/` needs no installation, build or external service. Chrome requires an HTTP origin for ES modules.
 
-Use **1–5** to switch screens and **?** for help. In Arena and Replay, **Space** toggles playback, **← / →** step and **Home / End** jump to either end. Click an order in either strip to inspect it. Choose a bot by name and apply a numeric seed with Enter. Circles mark Seat 1 and diamonds mark Seat 2. The league leader and version difference below the live duel open those reports.
+Use **1–5** to switch screens and **?** for help. In Arena and Replay, **Space** toggles playback, **← / →** step and **Home / End** jump to either end. Choose a bot by name and apply a numeric seed with Enter. Circles mark Seat 1 and diamonds mark Seat 2. The league leader and version difference below the live duel open those reports.
+
+**How to read the arena.** Each opened envelope holds up its bid and points at the exact place on the price ruler. Green is the valid range from cost + 1 to the ceiling. Crates of the current order are yellow, earlier ones carry their order number in the seat's colour. The dispatchers react to the log: a sealed bid, a win, a loss, a pass, or no room left for the order. The black road shows the whole input each bot received and the value it returned. **The open book** below lists all 60 orders. A block in a bot's lane is an order it won, with the points it earned, so each lane adds up to the score beside it. Hatched orders went to nobody. Click any order to inspect it.
 
 ## Rules and replay
 
@@ -28,13 +30,13 @@ On a matching replay select **What if?** and either seat. Enter a whole number o
 
 The simulation preserves earlier entries and the opponent's offer at the selected order. It settles that order again, then calls the real bots on every later order with updated capacity. A new playing still resets both capacities. The first later change reported is the first different bid or validation result from a bot whose available capacity changed. A different running score by itself does not count.
 
-The yellow comparison shows the original and alternate winner, final totals in the same bot order and a separate What if hash. Click the scores or hash to inspect the capacity change and full digest. **Original** returns in one click. **Copy Link** includes the changed seat and bid. The original log, its verification and JSON export remain intact.
+The lead chart shows the score difference after every order. At the changed bid it forks into the original line (grey) and the alternate line (yellow). Beside it stand the original and alternate winner, final totals in the same bot order and a separate What if hash. Click the scores or hash to inspect the capacity change and full digest. **Original** returns in one click. **Copy Link** includes the changed seat and bid. The original log, its verification and JSON export remain intact.
 
 [Try seed 2701 locally](http://localhost:8080/#replay?a=sprint&b=taktik&seed=2701&entry=47&seat=2&bid=8). In playing 2, order 17, both bid 9. Taktik wins in Seat 1. Changing Sprint's bid to 8 flips the duel from 158–164 to 165–158 in Sprint / Taktik order. On order 20 Taktik has 11 units available instead of 10 and bids 16 instead of 20, beating Sprint's 17. The original digest starts with `4b449354`, the alternate with `5ee9473a`.
 
 ## League and version study
 
-The six current strategies play every pair on seeds 1024, 2026, 3141, 4096, 5120, 6283, 7654, 8192 and 9012. Each duel includes both seat orders. A win earns three league points, a draw one and a loss zero. Average is total duel score divided by duels played. Click a matrix square to choose a replay. Include V1 bots expands the roster to all eight built-in versions.
+The six current strategies play every pair on seeds 1024, 2026, 3141, 4096, 5120, 6283, 7654, 8192 and 9012. Each duel includes both seat orders. A win earns three league points, a draw one and a loss zero. The height of a stack of crates follows the league points. Average is total duel score divided by duels played. Click a matrix square to choose a replay. Include V1 bots expands the roster to all eight built-in versions.
 
 The version totals sum the subject's duel scores across the same three rivals and nine seeds. Each version plays 27 duels, including both playings of each seed.
 
@@ -45,7 +47,9 @@ The version totals sum the subject's duel scores across the same three rivals an
 | Zufall-fix | 1,246 | 1,707 | +461 |
 | **Total** | **3,841** | **4,925** | **+1,084** |
 
-A changed result means a different winner or gain. Highlights favor orders with a change of winner and valid bids on both sides. Bids appear in subject / rival order even after seats swap. **All changes** lists every change and offers rival filters. Each row opens synchronized replays with controls to jump to the first bid difference or return to the selected change.
+**The code that changed** is a line difference of the two strategies as they are loaded in the page, for built-in bots and for your own files. Click it to read both versions in full.
+
+A changed result means a different winner or gain. The map beside each rival has a row for each seed and a column for each of the 60 orders. Green orders earned the new version more points, red ones fewer, and on grey ones only the rival's result changed. Every coloured cell opens its order. The example beside it favors orders with a change of winner and valid bids on both sides. **List all** lists every change and offers rival filters. Each row opens synchronized replays with controls to jump to the first bid difference or return to the selected change.
 
 Taktik v2 adds one rule to v1, passing when surplus is below two points per unit until the last six orders. Sprint v2 switches from a capped five-point margin to a fraction of surplus.
 
@@ -71,12 +75,13 @@ A module runs with page privileges. Only use trusted code. There is no isolation
 
 ## Reproduce the evidence
 
-- `node tools/verify.mjs` runs the engine and browser checks, captures all four screenshots and compares two hand-ins. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
+- `node tools/verify.mjs` captures all four screenshots, runs every check side by side in about a minute and compares two hand-ins. `node tools/check.mjs` runs the checks alone, `node tools/check.mjs quick` a shorter set. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
+- `node tests/code-diff.mjs` checks that Taktik v2 differs by one line, that both sources can be read back from the difference, and that the lead chart ends on the totals.
 - `node tests/engine.mjs` covers boundaries, tied seats, visibility, 200 generated seeds, SHA-256 vectors, another Node process, tampering, league totals and independent version checks.
 - `node tests/what-if.mjs` tests unchanged hashes, invalid bids, later capacity and the winning reversal. `node tests/totals.mjs` checks both version totals against every rival and order.
 - Additional browser probes are `node tests/experiment.mjs`, `node tests/local.mjs`, `node tests/playback.mjs`, `node tests/sweep.mjs 2701` and `node tests/reports.mjs 1280 0` with the final group number ranging from 0 to 3.
 - `node tools/tune.mjs` measures both leagues. `node tools/find-flip.mjs` searches for close, valid cover bids and a tie in both playings where a lower bid reverses the duel.
-- To capture separately, run `node serve.ts --port 18640` followed by `node tools/shoot.mjs`. All shots retain Sprint against Taktik, seed **2701**. Arena shows playing 1 order 13. Replay shows playing 2 order 17 with Sprint bidding 8 in What if. League and Versions each use the nine seeds above for their own aggregates.
+- To capture separately, run `node serve.ts --port 18640` followed by `node tools/shoot.mjs`. All shots retain Sprint against Taktik, seed **2701**. Arena shows playing 2 order 19, where Taktik's 18 beats Sprint's 19 and closes the duel to 141 against 142. Replay shows playing 2 order 17 with Sprint bidding 8 in What if. League and Versions each use the nine seeds above for their own aggregates. Captures are repacked without loss by `tools/png.mjs`. `node tools/look.mjs` builds a contact sheet of all four.
 - `MAKEFUN_OUTPUT_DIR=out node main.ts` writes the game, four 1280×800 PNGs and dossier.json via the supplied library.
 
 ## License
