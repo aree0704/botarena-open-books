@@ -3,7 +3,7 @@ export function winningBid(row, seat) {
   if (row.ceiling <= row.cost) return 'No valid bid exists'
   if (offer.before < row.size) return 'Needs '+row.size+' units · only '+offer.before+' left'
   const limit = other.reason === 'valid' ? other.bid - seat : row.ceiling
-  if (limit <= row.cost) return 'No winning bid · Seat 1 has priority'
+  if (limit <= row.cost) return 'No winning bid · Seat 1 has priority'
   return 'Bid '+limit+' to win'+(other.reason === 'valid' && seat === 0 ? ' on a tie' : '')
 }
 
@@ -20,7 +20,7 @@ export function explanation(row, name) {
   if (cost >= ceiling) return 'No valid bid exists. Cost '+cost+' meets or exceeds ceiling '+ceiling+'.'
   if (!winner) return status(0)+' and '+status(1)+'. Nobody scores.'
   if (a.reason === 'valid' && b.reason === 'valid') {
-    if (a.bid === b.bid) return 'Both bid '+a.bid+'. '+title(0)+' wins the tie in Seat 1.'
+    if (a.bid === b.bid) return 'Both bid '+a.bid+', so '+title(0)+' wins with Seat 1 priority.'
     const low = winner - 1, high = 1 - low
     return status(low)+' and '+status(high)+'. The lower valid bid wins by '+Math.abs(a.bid-b.bid)+'.'
   }

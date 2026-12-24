@@ -1,5 +1,5 @@
 export function visibleState(size, ceiling, capacity, order) {
-  return Object.freeze({ size, ceiling, capacity, order, left: 30 - order })
+  return Object.freeze({ size, ceiling, capacity, order, left: rules.orders - order })
 }
 
 export function sealedBid(strategy, size, ceiling, capacity, order) {
@@ -17,4 +17,4 @@ export function sealedBid(strategy, size, ceiling, capacity, order) {
   }
 }
 
-import { validateBid } from '../rules/lowest-valid-bid-wins.js'
+import { validateBid, rules } from '../rules/lowest-valid-bid-wins.js'

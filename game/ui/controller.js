@@ -2,20 +2,18 @@ import { arena } from './arena.js'
 import { replay, proofDetails } from './replay.js'
 import { leaderboard, pairDetails } from './league.js'
 import { versions, configure, split } from './versions.js'
-import { developer, template, loadStrategy } from './developer.js'
+import { developer, template } from './developer.js'
+import { workshop } from './workshop.js'
 import { escapeHTML } from './ruler.js'
+import { frame, help } from './frame.js'
+import { editBid, effects, tryBid } from './what-if.js'
 
 const $ = id => document.getElementById(id)
 const screens = [arena,replay,leaderboard,versions,developer]
-const labels = ['Arena','Replay','Leaderboard','Versions','Developer']
 const paths = ['arena','replay','league','versions','developer']
 const modal = $('modal')
 let timer, notice
 
-function header(page) {
-  return '<header><div class="brand"><i></i>BOTARENA</div><span>SEALED BIDS,<br>OPEN BOOKS.</span><nav>'+
-    labels.map((label,i)=>'<button aria-current="'+(page===i)+'" data-page="'+i+'"><small>'+(i+1)+'</small>'+label+'</button>').join('')+'</nav></header>'
-}
 function toast(message) {
   clearTimeout(notice)
   $('toast').textContent = message
@@ -47,18 +45,22 @@ export function start(s, engine) {
   resize()
   addEventListener('resize',resize)
   s.locals=[]
-  s.localLeague=()=>engine.league(s.archive)
+  const {probe,compareLocal,register}=workshop(s,engine,paint,toast)
   function link(page) {
     const [a,b] = s.log.bots
-    return '#'+paths[page]+'?'+new URLSearchParams({a,b,seed:s.log.seed,entry:s.cursor+1})
+    const params=new URLSearchParams({a,b,seed:s.log.seed,entry:s.cursor+1})
+    if(page===1 && s.trial) {
+      params.set('seat',s.trial.seat)
+      params.set('bid',s.trial.bid??'pass')
+    }
+    return '#'+paths[page]+'?'+params
   }
   function paint() {
     const focus = document.activeElement
     const selector = ['act','page','go'].find(k=>focus?.dataset[k])
     document.body.dataset.screen = paths[s.page]
     document.body.classList.toggle('custom',s.locals.length>0)
-    $('app').innerHTML = header(s.page)+screens[s.page](s)+
-      '<footer><span>SPACE PLAY　← → STEP　HOME / END　1–5 SCREENS</span><span>'+s.log.entries.length/2+' ORDERS × 2 PLAYINGS　 /　 '+s.league.games.length+' LEAGUE DUELS　 /　 '+s.comparison.count+' ORDERS COMPARED</span></footer>'
+    $('app').innerHTML = frame(s,screens[s.page](s))
     if (s.page===4) probe(true)
     if (selector) document.querySelector('[data-'+selector+'="'+focus.dataset[selector]+'"]')?.focus({preventScroll:true})
     else if (focus?.id) $(focus.id)?.focus({preventScroll:true})
@@ -73,7 +75,7 @@ export function start(s, engine) {
     pause()
     if (modal.open) modal.close()
     if (page!==s.page) scrollTo(0,0)
-    Object.assign(s,{cursor:Math.max(0,Math.min(59,cursor)),page,sealed})
+    Object.assign(s,{cursor:Math.max(0,Math.min(s.log.entries.length-1,cursor)),page,sealed,trial:null})
     paint()
   }
   function load(log,cursor=0,page=s.page,imported=false) {
@@ -93,54 +95,19 @@ export function start(s, engine) {
       const n = Number(p.get('entry')??1)
       if (!Number.isInteger(n) || n<1 || n>60) throw Error('Entry must be from 1 to 60.')
       duel(p.get('a')??s.log.bots[0],p.get('b')??s.log.bots[1],p.get('seed')??s.log.seed,n-1,Math.max(0,paths.indexOf(name)))
+      if (name==='replay' && p.has('bid')) {
+        tryBid(s,p.get('seat'),p.get('bid'))
+        paint()
+      }
     } catch(e) { paint(); error(e) }
   }
   function tick() {
+    s.trial=null
     if (!s.sealed) s.cursor = (s.cursor+1)%60
     s.sealed = !s.sealed
     if (!s.sealed && s.cursor===59) pause()
     paint()
     if (s.running) timer = setTimeout(tick,(s.sealed?480:1280)/s.speed)
-  }
-  function probe(run) {
-    const form = $('probe')
-    const args = ['size','ceiling','capacity','order'].map(n=>form.elements[n].valueAsNumber)
-    const input = engine.visibleState(...args)
-    $('visible').textContent = form.checkValidity()?JSON.stringify(input,null,2):'Enter values within the permitted ranges.'
-    const output = $('returned')
-    output.textContent = 'Run to inspect the bid'
-    if (run && form.checkValidity()) {
-      const offer = engine.sealedBid(engine.bot($('probeBot').value).bid,...args)
-      const value = offer.reason==='exception'?'threw':JSON.stringify(offer.bid)
-      const invalid = !['valid','pass'].includes(offer.reason)
-      output.textContent='→ '+value+' · '+(invalid?'invalid · ':'')+offer.reason
-      output.title=output.textContent
-    }
-  }
-  function compareLocal() {
-    const [x,y]=s.locals.slice(-2)
-    s.comparison=engine.compare(x.id,y.id,['sprint','marge','zufall'])
-    s.list=false
-    s.filter=null
-  }
-  async function register(files) {
-    const additions=[]
-    for (const file of files) {
-      const bid=await loadStrategy(file)
-      const id='local-'+engine.hash([file.name,await file.text()]).slice(0,16)
-      if (engine.bot(id)||additions.some(b=>b.id===id)) continue
-      const duplicate=[...s.locals,...additions].some(b=>b.file===file.name)
-      const display=file.name+(duplicate?' '+id.slice(6,10):'')
-      additions.push({id,name:escapeHTML(display),file:file.name,bid,idea:'Local · '+display})
-    }
-    if (!additions.length) return toast('Already loaded')
-    s.bots.push(...additions)
-    s.locals.push(...additions)
-    s.local=s.locals.at(-1).id
-    s.league=s.localLeague()
-    if(s.locals.length>=2) compareLocal()
-    paint()
-    toast(additions.map(b=>b.file).join(' + ')+' loaded · Arena, Leaderboard and Versions')
   }
   function action(act) {
     if (act==='play') {
@@ -153,6 +120,15 @@ export function start(s, engine) {
     if (act==='end') go(59)
     if (act==='turn') s.turn===null?toast('The score was level throughout.'):go(s.turn,1)
     if (act==='close') modal.close()
+    if (act==='help') { pause(); paint(); show(help()) }
+    if (act==='what') {
+      pause()
+      s.sealed=false
+      paint()
+      show(editBid(s))
+    }
+    if (act==='effects') show(effects(s))
+    if (act==='restore') go()
     if (act==='proof' || act==='rerun') {
       pause()
       if (act==='rerun') s.proof=engine.verify(s.log)
@@ -175,7 +151,7 @@ export function start(s, engine) {
       anchor.click()
       setTimeout(()=>URL.revokeObjectURL(anchor.href),1000)
     }
-    if (act==='archive') { s.archive=!s.archive; s.league=s.localLeague(); paint() }
+    if (act==='archive') { s.archive=!s.archive; s.league=engine.league(s.archive); paint() }
     if (act==='list') { s.list=!s.list; s.filter=null; paint() }
     if (act==='configure') show(configure(s))
   }
@@ -199,6 +175,12 @@ export function start(s, engine) {
     event.preventDefault()
     try {
       const id=event.target.id
+      if (id==='experiment') {
+        const fields=new FormData(event.target)
+        tryBid(s,fields.get('seat'),event.submitter?.value==='pass'?'pass':fields.get('offer'))
+        modal.close()
+        paint()
+      }
       if (id==='seedForm') duel(...s.log.bots,$('seed').value)
       if (id==='probe') probe(true)
       if (id==='config') {
@@ -241,6 +223,7 @@ export function start(s, engine) {
   })
   document.addEventListener('keydown',e=>{
     if (modal.open || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,select,textarea')) return
+    if (e.key==='?') return action('help')
     if (/^[1-5]$/.test(e.key)) return go(s.cursor,Number(e.key)-1)
     if (s.page>1) return
     const act = {' ':'play',ArrowRight:'next',ArrowLeft:'back',Home:'start',End:'end'}[e.key]

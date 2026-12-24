@@ -12,7 +12,6 @@ function result(row,s) {
   return '<span class="diff"><b>'+subjectFirst(row).map(bidLabel).join(' / ')+'</b><span>'+who+' +'+row.gain+'</span></span>'
 }
 
-// Show one contested change per opponent when possible, in stable seed order.
 function highlights(changes,rows) {
   const picked=[]
   for (const row of rows) {
@@ -48,11 +47,11 @@ function highlight({run,index,i},s) {
   const pair=run.logs.map((log,j)=>{
     const row=log.entries[index]
     const won=row.winner===row.playing
-    return miniRuler(row,'m'+i+'-'+j)+'<span class="verdict">'+(won?'WON':row.winner?'LOST':'OPEN')+
-      '<small>'+(!row.winner?'Nobody':s.name(row.bids[row.winner-1].id))+' +'+row.gain+'</small></span>'
+    const title=row.winner?s.name(row.bids[row.winner-1].id)+' earned '+row.gain:'Nobody scored'
+    return miniRuler(row,'m'+i+'-'+j)+'<span class="verdict" title="'+title+'">'+(won?'WON':row.winner?'LOST':'OPEN')+'</span>'
   })
   return '<button class="sample" data-diff="'+i+'"><span class="rival">'+face(run.opp.id,0)+'<span>'+run.opp.name+
-    '<small>'+stats.scores.join(' → ')+' ('+signed(stats.diff)+')</small></span></span>'+
+    '<small>'+stats.scores.join(' → ')+'</small></span></span>'+
     '<span class="where">'+position(index)+'<small>SEED '+run.seed+'</small></span>'+pair.join('<strong>→</strong>')+'</button>'
 }
 
@@ -64,16 +63,17 @@ function table(changes,s) {
 }
 
 export function versions(s) {
-  const { x,y,delta,rows,changed,seeds } = s.comparison
+  const { x,y,delta,totals,rows,changed,seeds } = s.comparison
   const family = y.id+'1'===x.id
   const changes=changed.map(({run,index},i)=>({run,index,i})).filter(({run})=>!s.filter||run.opp.id===s.filter)
   const title=family?y.name+' v1 → v2':x.name+' → '+y.name
   const duels=seeds.length*rows.length
   const summary=delta===0?'NO CHANGE':delta>0?'POINTS MORE':'POINTS LESS'
-  return '<div class="heading"><div><h1 class="'+(title.length>19?'wideName':'')+'">'+title+'</h1>'+
+  return '<div class="heading study"><div><h1 class="'+(title.length>18?'wideName':'')+'">'+title+'</h1>'+
     '<p>'+(family&&y.id==='taktik'?'v2 skips low surplus orders until the last six.':family?'v2 bids a share of the surplus.':'Identical orders, opponents and seat swaps.')+'</p></div>'+
-    '<button data-act="configure">VERSIONS</button><big>'+signed(delta)+'</big><b>'+summary+'<br>OVER '+duels+' DUELS</b></div>'+
-    '<div class="changeTitle"><h2>'+changes.length+' CHANGED ORDERS</h2><b>'+seeds.length+' SAME SEEDS · '+rows.length+' OPPONENTS</b><button data-act="list">'+(s.list?'HIGHLIGHTS':'ALL CHANGES')+'</button></div>'+
+    '<section><small>TOTAL POINTS · '+duels+' DUELS</small><strong>'+totals.join(' → ')+'</strong></section>'+
+    '<section><small>'+summary+'</small><b>'+signed(delta)+'</b></section></div>'+
+    '<div class="changeTitle"><h2>'+changes.length+' CHANGED ORDERS</h2><b>'+seeds.length+' SAME SEEDS · '+rows.length+' OPPONENTS</b><button data-act="configure">VERSIONS</button><button data-act="list">'+(s.list?'HIGHLIGHTS':'ALL CHANGES')+'</button></div>'+
     (s.list?'<div class="filters">'+rows.map(r=>'<button data-filter="'+r.opp.id+'" aria-pressed="'+(s.filter===r.opp.id)+'">'+r.opp.name+' '+r.scores.join(' → ')+' · '+signed(r.diff)+' · '+r.wins[0]+'W '+r.draws[0]+'D → '+r.wins[1]+'W '+r.draws[1]+'D</button>').join('')+'</div>':'')+
     (!changes.length?'<div class="samples"><p>Same winner and points on every order. Choose another version or rival.</p></div>':s.list?table(changes,s):
     '<div class="samples"><div class="sample"><span>RIVAL · TOTAL SCORE</span><span>ORDER</span><span>'+label(x)+' / RIVAL</span><span>BEFORE</span><span></span><span>'+label(y)+' / RIVAL</span><span>AFTER</span></div>'+
@@ -101,7 +101,7 @@ export function split(s,i,step) {
       const title=label(j?s.comparison.y:s.comparison.x)
       return '<section><h2>'+(j?'After':'Before')+' · '+title+'</h2>'+priceRuler(row,false,'diff'+j)+
         row.bids.map((b,k)=>'<p>Seat '+(k+1)+' · '+(b.id===log.bots[0]?title:s.name(b.id))+' · '+b.before+' → '+b.capacity+' left · '+b.total+' pts</p>').join('')+
-        '<b>'+(row.winner?s.name(row.bids[row.winner-1].id)+' +'+row.gain:'Unassigned')+'</b>　<button data-run="'+[...log.bots,log.seed,at].join(',')+'">REPLAY ↗</button></section>'
+        '<b>'+(row.winner?s.name(row.bids[row.winner-1].id)+' earned '+row.gain:'Unassigned')+'</b>　<button data-run="'+[...log.bots,log.seed,at].join(',')+'">REPLAY ↗</button></section>'
     }).join('')+'</div><div class="pairControls">'+
     [[at-1,'◀ Prev'],[run.firstBid,'First bid split'],[index,'Changed order'],[at+1,'Next ▶']].map(([n,text])=>
       '<button data-step="'+i+','+n+'" '+(n===null||n<0||n>59||n===at?'disabled':'')+'>'+text+'</button>').join('')+'</div>'

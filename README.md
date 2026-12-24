@@ -4,31 +4,50 @@
 [![rank](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/aree0704/botarena-open-books/rank.svg)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 [![reward](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/aree0704/botarena-open-books/reward.svg)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 
-**Sealed bids, open books.** Follow an order from sealed envelopes to numbered crates. The price ruler shows the legal range. Each filled place on a truck carries the order number that used it.
+**Sealed bids, open books.** Follow a delivery from two sealed envelopes to numbered crates. The ruler shows the valid price range. Each occupied place on a truck carries the order number that used it.
 
 ## Open in desktop Chrome
 
-With Node 22.18 or newer, run `node serve.ts` here and open http://localhost:8080/ in Chrome. The app consists of the static files under `game/`. No package installation, build or external service is needed. Chrome requires an HTTP origin for ES modules.
+Run `node serve.ts` with Node 22.18 or newer and open http://localhost:8080/ in Chrome. The static app in `game/` needs no installation, build or external service. Chrome requires an HTTP origin for ES modules.
 
-Use **1–5** to change screens. In Arena and Replay, **Space** toggles playback, **← / →** step and **Home / End** jump to either end. Click an order in either strip to inspect it. Choose a bot by its name and apply a numeric seed with Enter. Circles mark Seat 1 and diamonds mark Seat 2.
+Use **1–5** to switch screens and **?** for help. In Arena and Replay, **Space** toggles playback, **← / →** step and **Home / End** jump to either end. Click an order in either strip to inspect it. Choose a bot by name and apply a numeric seed with Enter. Circles mark Seat 1 and diamonds mark Seat 2. The league leader and version difference below the live duel open those reports.
 
 ## Rules and replay
 
-Each seed from 0 through 999999 produces 30 orders with size 1–5 and ceiling 8–28. Each bot starts each playing with 24 units. A pass is null. A valid bid is a whole number strictly above three times the size, at most the ceiling, with enough capacity for the order. Other returns and exceptions are recorded as invalid. Lowest valid bid wins. **Seat 1 wins equal valid bids.** Without a valid bid the order stays unassigned. The winner spends the units and scores its bid minus cost.
+Each seed from 0 through 999999 produces 30 orders with sizes 1–5 and ceilings 8–28. Each bot starts each playing with 24 units. A pass is null. A valid bid is a whole number strictly above three times the size, at most the ceiling, with enough capacity for the order. Other returns and exceptions are recorded as invalid. Lowest valid bid wins. **Seat 1 wins equal valid bids.** Without a valid bid the order stays unassigned. The winner spends the units and scores its bid minus cost.
 
-Play the same orders again with seats swapped and fresh capacity. Each bot keeps the sum of its scores from both playings. Higher total wins and equal totals draw. The star marks where the final leader last took the lead, or where a final draw was last restored. No star means level throughout.
+The same orders run again with seats swapped and fresh capacity. Each bot keeps its combined score. Higher total wins and equal totals draw. The star marks where the final leader last took the lead, or where a final draw was last restored. No star means level throughout.
 
-Replay compares both outcomes for the same order. Click either outcome to switch playing. The advice gives the highest bid that would win against the other actual offer when one is possible. Use **Bots & Log** for bot selection, the final result and JSON files. **Copy Link** stores the two bot IDs, seed and entry in the URL fragment.
+Replay compares both outcomes for the same order. Click either outcome to switch playing. The advice gives the highest bid that would win against the actual opposing offer when possible. **Bots & Log** offers bot selection, the final result and JSON files. **Copy Link** stores the bot IDs, seed and entry in the URL fragment.
 
-Click the short hash to inspect all 64 hex digits. **Re-run and compare** regenerates all 60 entries and compares SHA-256 hashes. The digest covers compact UTF-8 JSON in the engine's fixed field order, including rule metadata, bids, reasons, per-seat capacity, scores, outcome and totals. Export adds indentation. Import validates the structure and restores field order before hashing. A mismatch identifies the first differing entry or a change in the header or summary. This verifies reproducibility. It cannot authenticate the author of a file.
+Click the short hash to see all 64 hex digits. **Re-run and compare** regenerates all 60 entries and compares SHA-256 hashes. The digest covers compact UTF-8 JSON in fixed field order, including rules, bids, reasons, per-seat capacity, scores, outcome and totals. Export adds indentation. Import validates the structure and restores field order before hashing. A mismatch identifies the first differing entry or a change in the header or summary. This checks reproducibility. It cannot authenticate the author of a file.
+
+## What if one bid changes?
+
+On a matching replay select **What if?** and either seat. Enter a whole number or pass. Normal cost, ceiling and capacity checks apply, including when you deliberately try an invalid offer.
+
+The simulation preserves earlier entries and the opponent's offer at the selected order. It settles that order again, then calls the real bots on every later order with updated capacity. A new playing still resets both capacities. The first later change reported is the first different bid or validation result from a bot whose available capacity changed. A different running score by itself does not count.
+
+The yellow comparison shows the original and alternate winner, final totals in the same bot order and a separate What if hash. Click the scores or hash to inspect the capacity change and full digest. **Original** returns in one click. **Copy Link** includes the changed seat and bid. The original log, its verification and JSON export remain intact.
+
+[Try seed 2701 locally](http://localhost:8080/#replay?a=sprint&b=taktik&seed=2701&entry=47&seat=2&bid=8). In playing 2, order 17, both bid 9. Taktik wins in Seat 1. Changing Sprint's bid to 8 flips the duel from 158–164 to 165–158 in Sprint / Taktik order. On order 20 Taktik has 11 units available instead of 10 and bids 16 instead of 20, beating Sprint's 17. The original digest starts with `4b449354`, the alternate with `5ee9473a`.
 
 ## League and version study
 
 The six current strategies play every pair on seeds 1024, 2026, 3141, 4096, 5120, 6283, 7654, 8192 and 9012. Each duel includes both seat orders. A win earns three league points, a draw one and a loss zero. Average is total duel score divided by duels played. Click a matrix square to choose a replay. Include V1 bots expands the roster to all eight built-in versions.
 
-Versions compares matched entries against three opponents on the same nine seeds. A changed result means a different winner or gain. Highlights favor orders with a change of winner and valid bids on both sides. Bids appear in subject / opponent order even after seats swap. Select **All changes** for the complete list and opponent filters. Each row opens synchronized replays with controls to return to the first bid difference or the selected change. The first offer difference can precede the first capacity difference.
+The version totals sum the subject's duel scores across the same three rivals and nine seeds. Each version plays 27 duels, including both playings of each seed.
 
-Taktik v2 adds one rule to v1, passing when surplus is below two points per unit until the last six orders. Sprint v2 switches from a capped five-point margin to a fraction of the surplus.
+| Rival | Taktik v1 | Taktik v2 | Change |
+| --- | ---: | ---: | ---: |
+| Sprint | 1,283 | 1,516 | +233 |
+| Marge | 1,312 | 1,702 | +390 |
+| Zufall-fix | 1,246 | 1,707 | +461 |
+| **Total** | **3,841** | **4,925** | **+1,084** |
+
+A changed result means a different winner or gain. Highlights favor orders with a change of winner and valid bids on both sides. Bids appear in subject / rival order even after seats swap. **All changes** lists every change and offers rival filters. Each row opens synchronized replays with controls to jump to the first bid difference or return to the selected change.
+
+Taktik v2 adds one rule to v1, passing when surplus is below two points per unit until the last six orders. Sprint v2 switches from a capped five-point margin to a fraction of surplus.
 
 ## Add your own versions
 
@@ -44,21 +63,22 @@ export default function bid({size, ceiling, capacity, order, left}) {
 The only argument is a frozen plain object. Order starts at 1 each playing. Left counts subsequent orders. The engine passes no rival state or future orders. Zufall-fix derives its pseudo-random choice from the current order number, size and ceiling.
 
 1. Choose **Load local .js files** and select two trusted modules, for example tests/parcel-x.js and tests/parcel-y.js. They can also be loaded one at a time.
-2. Check the file names, then select **Duel** or **Compare**. The last two loaded files are the default pair. **Versions** on the comparison page changes the pair and opponents. Loaded bots also join the league.
-3. Use **Run one order** to see the frozen input, actual return and validation reason. Exceptions, strings and fractional bids lose the order.
+2. Check the file names and select **Duel** or **Compare**. The last two loaded files are the default pair. **Versions** on the comparison page changes the pair and opponents. Loaded bots also join the league.
+3. Use **Run one order** to see the frozen input, return and validation reason. Exceptions, strings and fractional bids lose the order.
 4. Keep bots pure. Retained state, external clocks and randomness can change later calls. A differing re-run shows MISMATCH. A matching replay alone cannot prove the absence of state.
 
-A module runs in this page with page privileges. Only use trusted code. There is no isolation against hostile code or infinite loops. A host may block blob imports. The included server supports them. Local IDs use a digest of filename and content. After a refresh, load the same modules again before importing their logs. Share the JSON to preserve edits.
+A module runs with page privileges. Only use trusted code. There is no isolation against hostile code or infinite loops. A host may block blob imports. The included server supports them. Local IDs use a digest of filename and content. After a refresh, load the same modules again before importing their logs. Share the JSON to preserve edits.
 
 ## Reproduce the evidence
 
-- `node tests/engine.mjs` covers rule boundaries, ties, visibility, 200 generated seeds, SHA-256 vectors, a second Node process, import and tampering, league totals and independent version checks.
-- `node tools/tune.mjs` measures both leagues. `node tools/find-order.mjs` searches for close valid bids with occupied and free space on both trucks.
-- `node tools/verify.mjs` starts a local server, runs the engine and browser tests, captures four screenshots and compares two hand-ins. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
-- Additional browser probes are `node tests/local.mjs`, `node tests/playback.mjs`, `node tests/sweep.mjs` and `node tests/reports.mjs 1280 0` with the final group number ranging from 0 to 3.
-- To capture separately, run `node serve.ts --port 18640` then `node tools/shoot.mjs`. The four routes in shots.json retain Sprint against Taktik, seed **1800**, digest **f220123a**. Arena shows playing 1 order 18. Replay shows playing 2 order 14, entry 44, where both bid 9 and swapping seats changes the winner. League and Versions use the nine seeds above for their own aggregates. The version comparison is Taktik v1 and v2 against Sprint, Marge and Zufall-fix.
-- `MAKEFUN_OUTPUT_DIR=out node main.ts` writes the game, four 1280×800 PNGs and dossier.json using the supplied library.
+- `node tools/verify.mjs` runs the engine and browser checks, captures all four screenshots and compares two hand-ins. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
+- `node tests/engine.mjs` covers boundaries, tied seats, visibility, 200 generated seeds, SHA-256 vectors, another Node process, tampering, league totals and independent version checks.
+- `node tests/what-if.mjs` tests unchanged hashes, invalid bids, later capacity and the winning reversal. `node tests/totals.mjs` checks both version totals against every rival and order.
+- Additional browser probes are `node tests/experiment.mjs`, `node tests/local.mjs`, `node tests/playback.mjs`, `node tests/sweep.mjs 2701` and `node tests/reports.mjs 1280 0` with the final group number ranging from 0 to 3.
+- `node tools/tune.mjs` measures both leagues. `node tools/find-flip.mjs` searches for close, valid cover bids and a tie in both playings where a lower bid reverses the duel.
+- To capture separately, run `node serve.ts --port 18640` followed by `node tools/shoot.mjs`. All shots retain Sprint against Taktik, seed **2701**. Arena shows playing 1 order 13. Replay shows playing 2 order 17 with Sprint bidding 8 in What if. League and Versions each use the nine seeds above for their own aggregates.
+- `MAKEFUN_OUTPUT_DIR=out node main.ts` writes the game, four 1280×800 PNGs and dossier.json via the supplied library.
 
 ## License
 
-MIT, see LICENSE. Original SVG dispatchers and interface. Local Latin webfonts from Fontsource, Barlow Condensed 5.3.1 and IBM Plex Mono 5.3.2, both under the SIL Open Font License 1.1. Their notices are in game/vendor/fonts. The supplied make.fun library and server are unchanged.
+MIT, see LICENSE. Original SVG dispatchers and interface. Local Latin webfonts from Fontsource, Barlow Condensed 5.3.1 and IBM Plex Mono 5.3.2, both under the SIL Open Font License 1.1. Their notices are in game/vendor/fonts. The supplied make.fun library and server remain unchanged.

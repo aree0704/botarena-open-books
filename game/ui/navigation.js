@@ -47,7 +47,8 @@ export function navigation(state) {
     const slider=document.getElementById('scrub')
     slider?.setAttribute('aria-valuetext','Playing '+row.playing+', order '+row.order)
     const book=app.querySelector('.book')
-    book?.setAttribute('aria-label','Both playings. Use left and right arrows to step.')
+    if(!book) return
+    book.setAttribute('aria-label','Both playings. Use left and right arrows to step.')
     for (const entry of book.querySelectorAll('[data-go]')) {
       entry.tabIndex=Number(entry.dataset.go)===state.cursor?0:-1
     }

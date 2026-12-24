@@ -2,6 +2,7 @@ import { explanation, winningBid } from '../replay/explain.js'
 import { escapeHTML, pad, priceRuler, bidLabel } from './ruler.js'
 import { botMenu, seedControl, transport } from './arena.js'
 import { book } from './book.js'
+import { trialSummary } from './what-if.js'
 
 export function proofDetails(s) {
   const {original, repeated, match, first} = s.proof
@@ -27,7 +28,7 @@ export function replay(s) {
   const loser = winner ? 2-winner : 0
   const advice = seat => '<div class="advice"><b>'+s.name(bids[seat].id)+'</b> · '+winningBid(row,seat)+'</div>'
   const tie = winner && bids.every(b=>b.reason==='valid') && bids[0].bid===bids[1].bid
-  const note = sealed?'Both bids are sealed.':tie?'Both bid '+bids[0].bid+'. Seat 1 wins ties.':explanation(row,s.name)
+  const note = sealed?'Both bids are sealed.':explanation(row,s.name)
   const sum = winner && !sealed ? bids[winner-1].bid+' − '+cost+' = +'+gain : sealed?'SEALED':'0 PTS'
   const compact = !winner || note.length>75 || bids.some(b=>b.id.startsWith('local-'))
   return '<div class="proofbar">'+seedControl(s)+'<button data-act="proof"><small>'+(s.imported?'IMPORTED':'LOG')+' SHA-256</small>'+proof.original.slice(0,8)+'</button>'+
@@ -40,9 +41,9 @@ export function replay(s) {
     (sealed?'':advice(loser)+(winner||ceiling<=cost?'':advice(1)))+
     '<div class="running">'+bids.map((b,i)=>'<b class="s'+i+'">'+(i?'◆':'●')+' '+s.name(b.id)+' · '+(sealed?b.before:b.capacity)+' left · '+(b.total-(sealed&&winner===i+1?gain:0))+' pts</b>').join('')+'</div></section></main>'+
     '<div class="toolbar">'+transport(s)+'<button data-act="turn">★ TURN</button>'+
-    '<button data-act="rerun">RE-RUN AND COMPARE</button><button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
+    '<button data-act="what">WHAT IF?</button><button data-act="rerun">RE-RUN AND COMPARE</button><button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
     '<div popover id="replayTools"><h2>Replay settings</h2><p>Final · '+log.bots.map((id,i)=>s.name(id)+' '+log.totals[i]).join(' / ')+' · '+(log.victor?s.name(log.victor)+' wins':'Draw')+'</p>'+
     log.bots.map((id,i)=>botMenu(s,id,'bot'+i,'Bot '+(i?'B':'A'))).join('')+
     '<button data-act="export">EXPORT LOG</button><button data-act="import">IMPORT LOG</button></div>'+
-    book(log,cursor,sealed,s.turn,true)
+    (s.trial?trialSummary(s):book(log,cursor,sealed,s.turn,true))
 }

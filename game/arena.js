@@ -6,7 +6,7 @@ function startSealedBidArena(seed, a, b) {
   const name = id => bot(id)?.name ?? 'Unavailable'
   const log = replayFromSeed(seed,bot(a),bot(b))
   const state = {
-    log, proof: verify(log), turn: turningPoint(log), cursor: 17, page: 0, speed: 1,
+    log, proof: verify(log), turn: turningPoint(log), cursor: 12, page: 0, speed: 1,
     sealed:false, running:false, imported:false, archive:false, list:false,
     bots: strategies, league: league(false), name,
     comparison: compare('taktik1','taktik',['sprint','marge','zufall'])
@@ -22,6 +22,7 @@ import './rules/lowest-valid-bid-wins.js'
 import './rules/same-orders-swapped-seats.js'
 import { replayFromSeed, turningPoint } from './replay/replay-from-seed.js'
 import { duelLogSHA256 } from './replay/duel-log-hash.js'
+import './replay/what-if-one-bid-changes.js'
 import { roundRobin, leagueSeeds } from './league/round-robin.js'
 import { compareVersions } from './versions/orders-that-changed.js'
 import { sealedBid, visibleState } from './bots/bot-interface.js'
@@ -30,4 +31,4 @@ import { bot, roster, strategies } from './bots/roster.js'
 import { start } from './ui/controller.js'
 import { navigation } from './ui/navigation.js'
 
-startSealedBidArena(1800,'sprint','taktik')
+startSealedBidArena(2701,'sprint','taktik')
