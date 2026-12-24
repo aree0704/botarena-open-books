@@ -42,7 +42,7 @@ export function trialSummary(s) {
     '<small>WHAT IF</small><b class="'+(question.length>15?'long':'')+'">'+question+'?</b>'+
     '<small>NOT '+bidLabel(was)+' ON ORDER '+pad(row.order)+reason+'</small></button>'+
     leadChart(s.log,s.name,s.cursor,s.trial)+
-    '<div><button data-act="effects" class="'+(flips?'flips':'')+'" title="See before and after"><small>'+verdict(s.log).toUpperCase()+' BEFORE, NOW</small><b>'+verdict(log)+'</b>'+
+    '<div><button data-act="effects" class="'+(flips?'flips':'')+'" title="See before and after"><small>'+(flips?'WAS '+(s.log.victor?s.name(s.log.victor).toUpperCase():'A DRAW')+', NOW':'STILL')+'</small><b>'+verdict(log)+'</b>'+
     '<strong>'+s.log.totals.join('–')+to+log.totals.join('–')+'</strong><small>'+effect+' ↗</small></button>'+
     '<p><button data-act="effects" title="Full changed hash">WHAT IF #'+hash.slice(0,8)+'</button><button data-act="restore">↶ ORIGINAL</button></p></div></section>'
 }

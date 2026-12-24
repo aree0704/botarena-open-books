@@ -78,6 +78,7 @@ A module runs with page privileges. Only use trusted code. There is no isolation
 - `node tools/verify.mjs` captures all four screenshots, runs every check side by side in about a minute and compares two hand-ins. `node tools/check.mjs` runs the checks alone, `node tools/check.mjs quick` a shorter set. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
 - `node tests/code-diff.mjs` checks that Taktik v2 differs by one line, that both sources can be read back from the difference, and that the lead chart ends on the totals.
 - `node tests/engine.mjs` covers boundaries, tied seats, visibility, 200 generated seeds, SHA-256 vectors, another Node process, tampering, league totals and independent version checks.
+- `node tests/scene.mjs` checks the drawings against the log on 120 orders: lane sums, new crates, faces, the printed call, the exported file, league stacks and the change map.
 - `node tests/what-if.mjs` tests unchanged hashes, invalid bids, later capacity and the winning reversal. `node tests/totals.mjs` checks both version totals against every rival and order.
 - Additional browser probes are `node tests/experiment.mjs`, `node tests/local.mjs`, `node tests/playback.mjs`, `node tests/sweep.mjs 2701` and `node tests/reports.mjs 1280 0` with the final group number ranging from 0 to 3.
 - `node tools/tune.mjs` measures both leagues. `node tools/find-flip.mjs` searches for close, valid cover bids and a tie in both playings where a lower bid reverses the duel.

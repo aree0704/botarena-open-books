@@ -26,7 +26,7 @@ export function developer(s) {
     '<p>Choose two trusted files to compare. Code runs in this page until reload. State between calls can break replays. Use pure functions.</p></section>'+
     '<section><h2>02　TEST ONE ORDER</h2><form id="probe">'+botMenu(s,s.local||s.log.bots[0],'probeBot','Strategy')+
     '<div class="inputs">'+values.map(([name,min,max,value])=>'<label>'+name+'<input type="number" name="'+name+'" value="'+value+'" min="'+min+'" max="'+max+'" required></label>').join('')+'</div>'+
-    '<pre id="visible"></pre><button>RUN ONE ORDER</button> <div id="returned" aria-live="polite"></div></form><p>Left counts future orders. Bid above 3 × size, up to the ceiling. Seat 1 wins ties.</p></section></main>'+
+    '<pre id="visible"></pre><button>RUN ONE ORDER</button> <div id="returned" aria-live="polite"></div></form><p>Left counts future orders. Bid above 3 × size, up to the ceiling. Seat 1 wins ties.</p><div id="tester"></div></section></main>'+
     '<div class="interface"><b>03　DUEL LOG · SEED '+s.log.seed+'　'+s.proof.original.slice(0,8)+'</b><button data-act="export">EXPORT LOG</button><button data-act="import">IMPORT LOG</button><button data-act="proof">SHA-256</button></div>'
 }
 

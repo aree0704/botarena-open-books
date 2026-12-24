@@ -11,6 +11,10 @@
 .inputs input{width:100%;padding:3px}
 #visible{height:139px;font-size:14px;line-height:1.18}
 #returned{display:inline-block;margin-left:6px;font-size:20px;text-transform:uppercase}
+#tester{position:absolute;right:16px;bottom:0}
+#tester .face{width:128px;height:147px;margin-bottom:-22px}
+.developer section:has(#tester){overflow:hidden}
+.developer section:has(#tester) p{max-width:370px}
 .shortcuts{text-align:center;font-size:20px;height:30px;padding-top:4px}
 [data-screen=developer] .interface{height:78px}
 

@@ -5,8 +5,8 @@ function stack(row, i, last, top) {
   const {bot,w,d,l,average,points} = row
   const mood = i===0 ? 'win' : i===last ? 'lost' : 'ready'
   return '<div class="rank" style="--coat:'+coat(bot.id)[1]+';--shade:'+coat(bot.id)[2]+';--rise:'+(top ? points/top : 0).toFixed(3)+'">'+
-    '<div class="stand">'+face(bot.id,0,mood,true)+'<div class="pile"><big>'+points+'</big></div></div>'+
-    '<div class="plate"><i>'+(i+1)+'</i><strong>'+bot.name+'</strong><b>'+w+'<small>W</small> '+d+'<small>D</small> '+l+'<small>L</small></b><span>AVG '+average.toFixed(1)+'</span></div></div>'
+    '<div class="stand">'+face(bot.id,0,mood,true)+'<div class="pile"><big>'+points+'<small>PTS</small></big></div></div>'+
+    '<div class="plate"><i>'+(i+1)+'</i><strong>'+bot.name+'</strong><div class="record">'+[[w,'WON'],[d,'DRAW'],[l,'LOST']].map(([n,word])=>'<b>'+n+'<small>'+word+'</small></b>').join('')+'</div><span>AVG '+average.toFixed(1)+'</span></div></div>'
 }
 
 export function leaderboard(s) {

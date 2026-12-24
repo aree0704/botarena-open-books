@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 
 const engine = [['tests/engine.mjs'],['tests/what-if.mjs'],['tests/totals.mjs'],['tests/code-diff.mjs']]
-const quick = [['tests/sweep.mjs','2701'],['tests/experiment.mjs'],['tests/local.mjs'],['tests/browser.mjs']]
+const quick = [['tests/sweep.mjs','2701'],['tests/scene.mjs'],['tests/experiment.mjs'],['tests/local.mjs'],['tests/browser.mjs']]
 // The longest jobs start first so that both lanes end together.
 const full = [['tests/playback.mjs','2701'],['tests/playback.mjs','1800'],...quick,['tests/sweep.mjs','1800','1000'],['tests/sweep.mjs','2701','1920'],
   ...[0,1,2,3].map(group=>['tests/reports.mjs','1280',String(group)])]

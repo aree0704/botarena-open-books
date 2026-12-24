@@ -1,5 +1,6 @@
 import { loadStrategy } from './developer.js'
 import { escapeHTML } from './ruler.js'
+import { face } from './dispatchers.js'
 
 const $ = id=>document.getElementById(id)
 
@@ -11,13 +12,16 @@ export function workshop(s,engine,paint,toast) {
     $('visible').textContent = form.checkValidity()?JSON.stringify(input,null,2):'Enter values within the permitted ranges.'
     const output = $('returned')
     output.textContent = 'Run to inspect the bid'
+    let mood = 'sealed'
     if (run && form.checkValidity()) {
       const offer = engine.sealedBid(engine.bot($('probeBot').value).bid,...args)
       const value = offer.reason==='exception'?'threw':JSON.stringify(offer.bid)
       const invalid = !['valid','pass'].includes(offer.reason)
       output.textContent='→ '+value+' · '+(invalid?'invalid · ':'')+offer.reason
       output.title=output.textContent
+      mood = invalid ? 'lost' : offer.reason==='pass' ? 'pass' : 'win'
     }
+    $('tester').innerHTML = face($('probeBot').value,0,mood,true)
   }
   function compareLocal() {
     const [x,y]=s.locals.slice(-2)

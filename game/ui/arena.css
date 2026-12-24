@@ -51,11 +51,12 @@ option{font-size:24px}
 .ruling.long{font-size:18px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
 .result{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 20px 3px;font-size:49px;font-weight:800;text-transform:uppercase;white-space:nowrap;background:var(--seat);color:white;border-top:4px solid var(--ink)}
 .result b{font-size:40px;line-height:.95}
+.result b.long{font-size:30px}
 .result.sx{background:#e3e7eb;color:var(--ink)}
 .result.sx b{font-size:33px}
 
 .road{height:34px;background:var(--ink);color:#e9edf1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
-.road code{font:600 18.5px/1 Plex,monospace;white-space:nowrap;text-align:center;letter-spacing:-.4px}
+.road code{font:600 18.5px/1 Plex,monospace;white-space:nowrap;text-align:center;letter-spacing:-.6px}
 .road b{color:var(--yellow);font-size:23px}
 .road code+code{border-left:3px solid var(--yellow)}
 

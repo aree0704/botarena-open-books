@@ -1,5 +1,6 @@
 import { rules } from '../rules/lowest-valid-bid-wins.js'
 import { face } from './dispatchers.js'
+import { to } from './ruler.js'
 
 const labels = ['Arena','Replay','Leaderboard','Versions','Developer']
 const hints = 'SPACE Play or pause　 ← → Step　 HOME / END First or last　 1–5 Switch screens　 ? Help'
@@ -7,7 +8,7 @@ const hints = 'SPACE Play or pause　 ← → Step　 HOME / END First or last�
 function highlights(s) {
   const leader=s.league.table[0]
   const {x,y,delta,changed}=s.comparison
-  const pair=y.id+'1'===x.id ? y.name+' v1 → v2' : x.name+' → '+y.name
+  const pair=y.id+'1'===x.id ? y.name+' v1'+to+'v2' : x.name+to+y.name
   return '<div class="highlights"><button data-page="2"><small>LEAGUE #1</small>'+
     face(leader.bot.id,0,'head',true)+'<b>'+leader.bot.name.toUpperCase()+'</b><strong>'+leader.points+' PTS</strong>'+
     '<small>'+s.league.games.length+' DUELS ↗</small></button>'+

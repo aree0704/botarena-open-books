@@ -43,8 +43,8 @@ export function replay(s) {
     (sealed?'':advice(loser)+(winner||ceiling<=cost?'':advice(1)))+
     '<div class="running">'+bids.map((b,i)=>'<b class="s'+i+'">'+(i?'◆':'●')+' '+s.name(b.id)+' · '+(sealed?b.before:b.capacity)+' left · '+(b.total-(sealed&&winner===i+1?gain:0))+' pts</b>').join('')+'</div></section>'+
     '<div class="teller">'+face(bids[speaker].id,speaker,mood(row,speaker,sealed))+'</div></main>'+
-    '<div class="toolbar">'+transport(s)+'<button data-act="turn">★ TURN</button>'+
-    '<button data-act="what">WHAT IF?</button><button data-act="rerun">RE-RUN AND COMPARE</button><button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
+    '<div class="toolbar">'+transport(s)+'<b>'+(cursor+1)+' / 60</b><button data-act="turn" title="Last change to the final lead or draw">★ TURN</button>'+
+    '<button data-act="what">WHAT IF?</button><button data-act="rerun">RE-RUN + COMPARE</button><button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
     '<div popover id="replayTools"><h2>Replay settings</h2><p>Final · '+log.bots.map((id,i)=>s.name(id)+' '+log.totals[i]).join(' / ')+' · '+(log.victor?s.name(log.victor)+' wins':'Draw')+'</p>'+
     log.bots.map((id,i)=>botMenu(s,id,'bot'+i,'Bot '+(i?'B':'A'))).join('')+
     '<button data-act="export">EXPORT LOG</button><button data-act="import">IMPORT LOG</button></div>'+
