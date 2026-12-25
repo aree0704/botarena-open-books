@@ -127,6 +127,7 @@ export function start(s, engine) {
       paint()
       show(editBid(s))
     }
+    if (act==='card') { s.card=!s.card; paint() }
     if (act==='effects') show(effects(s))
     if (act==='restore') go()
     if (act==='proof' || act==='rerun') {
@@ -169,7 +170,11 @@ export function start(s, engine) {
         duel(a,b,seed,+n,1)
       }
       if (d.diff) show(split(s,+d.diff))
-      if (d.filter) { s.filter=s.filter===d.filter?null:d.filter; paint() }
+      if (d.filter) {
+        s.filter=s.list && s.filter===d.filter?null:d.filter
+        s.list=true
+        paint()
+      }
     } catch(e) { error(e) }
   })
   document.addEventListener('submit',event=>{

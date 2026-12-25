@@ -1,4 +1,4 @@
-// States outside the four pictures on review sheets of four: node tools/states.mjs [port]  ->  .work/look/states-1.jpg, -2.jpg
+// States outside the four pictures on review sheets of four: node tools/states.mjs [port] [sheet]  ->  .work/look/states-1.jpg to -3.jpg
 import { chrome } from './chrome.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -17,9 +17,17 @@ const groups = [[
   ['#league?'+duel+'49',click('[data-act=archive]')],
   ['#developer?'+duel+'50','local'],
   ['#versions?'+duel+'51',click('.map [data-diff]')]
+],[
+  ['#replay?a=zufall&b=sparfuchs&seed=77&entry=5&seat=1&bid=pass'],
+  ['#replay?'+duel+'47&seat=2&bid=8',click('[data-act=card]')],
+  ['#versions?'+duel+'51',click('[popovertarget=orderMap]')],
+  ['#versions?'+duel+'51',click('.versus')]
 ]]
+// One sheet: node tools/states.mjs [port] [sheet]
+const only = Number(process.argv[3]||0)
 mkdirSync('.work/look',{recursive:true})
 await Promise.all(groups.map(async(group,g)=>{
+  if (only ? only!==g+1 : g>1) return
   const shots = []
   await chrome(async({open,js,shot,send,wait})=>{
     for (const [query,action] of group) {

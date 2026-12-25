@@ -20,7 +20,9 @@ function highlights(changes,rows) {
     const candidates=changes.filter(c=>c.run.opp===row.opp)
     const score=({run,index})=>{
       const [a,b]=run.logs.map(log=>log.entries[index])
-      return (a.winner!==b.winner && a.winner && b.winner ? 4 : 0)+
+      // Another winner first, then an order that moved the way this opponent's total moved.
+      return (a.winner!==b.winner && a.winner && b.winner ? 8 : 0)+
+        (Math.sign(earned(b)-earned(a))===Math.sign(row.diff) ? 5 : 0)+
         [...a.bids,...b.bids].filter(valid).length
     }
     const best=candidates.sort((a,b)=>score(b)-score(a))[0]
@@ -45,18 +47,47 @@ function orderMap(stats,changes) {
     field(0)+'<g transform="translate('+(30*w+6)+' 0)">'+field(0)+'</g>'+cells+'</svg>'
 }
 
-function verdict(row) {
-  const [own,rival]=subjectFirst(row)
-  const word=row.winner===row.playing?'WON':row.winner?'LOST':'OPEN'
-  return '<span class="verdict '+word.toLowerCase()+'">'+word+'<small>'+(valid(own)?'BID '+bidLabel(own):bidLabel(own))+' <u>VS '+bidLabel(rival)+'</u></small></span>'
+const verdict = word => '<b class="verdict '+word.toLowerCase()+'">'+word+'</b>'
+const orderWord = row => row.winner===row.playing?'WON':row.winner?'LOST':'OPEN'
+
+// One bar per opponent, drawn from zero: the old score, then what the new version adds or gives up.
+function rivalBar({opp,scores,wins,draws},duels,most) {
+  const [a,b]=scores, share=n=>(n/most*100).toFixed(2)+'%'
+  const record=[0,1].map(i=>{
+    const lost=duels-wins[i]-draws[i]
+    return verdict(wins[i]>lost?'WON':wins[i]<lost?'LOST':'LEVEL')+' '+[wins[i],...(draws[i]?[draws[i]]:[]),lost].join('–')
+  })
+  return '<button class="versus" data-filter="'+opp.id+'" title="Duels against '+opp.name+' · list the orders that changed">'+
+    face(opp.id,0,'head',true)+'<strong>'+opp.name+'</strong><span class="bar"><i style="width:'+share(Math.min(a,b))+'">'+a+'</i>'+
+    '<i class="'+(b<a?'cut':'plus')+'" style="width:'+share(Math.abs(b-a))+'"></i><b>'+b+'</b></span>'+
+    '<span class="record2">'+record.join(to)+'</span></button>'
 }
 
-function rivalRow({run,index,i},s,changes) {
-  const stats=s.comparison.rows.find(row=>row.opp===run.opp)
-  return '<div class="sample"><button data-diff="'+i+'"><span class="rival">'+face(run.opp.id,0,'head',true)+'<span>'+run.opp.name+
-    '<small>'+stats.scores.join(to)+'</small></span></span><b class="gain">'+signed(stats.diff)+'</b>'+
-    '<span class="where">'+position(index)+'<small>SEED '+run.seed+'</small></span>'+
-    run.logs.map(log=>verdict(log.entries[index])).join('<strong>'+to+'</strong>')+'</button>'+orderMap(stats,changes)+'</div>'
+// A changed order as a crate with its number, and what became of it.
+function orderChip({run,index,i}) {
+  const [a,b]=run.logs.map(log=>log.entries[index])
+  const bids=[a,b].map(row=>subjectFirst(row).map(bidLabel).join(' against ')).join(', then ')
+  return '<button class="chip" data-diff="'+i+'" title="'+run.opp.name+' · seed '+run.seed+' · '+position(index)+' · bids '+bids+'"><i>'+(index%30+1)+'</i>'+
+    verdict(orderWord(a))+to+verdict(orderWord(b))+'</button>'
+}
+
+function mapPanel(s,changes) {
+  const {x,y,rows,seeds}=s.comparison
+  return '<div popover id="orderMap"><h2>'+label(x)+' → '+label(y)+'</h2><p>'+seeds.length+' seeds down, 60 orders across. Click a cell to compare both replays. '+
+    '<i class="more"></i>more points <i class="less"></i>fewer <i class="same"></i>only the rival’s points changed</p>'+
+    rows.map(row=>'<section>'+face(row.opp.id,0,'head',true)+'<b>'+row.opp.name+'<small>'+signed(row.diff)+'</small></b>'+orderMap(row,changes)+'</section>').join('')+'</div>'
+}
+
+// The developer's side of the same comparison: one function, a real call from the first order shown, its answer.
+function yourBot(s,sample) {
+  const {y}=s.comparison
+  const row=sample?sample.run.logs[1].entries[sample.index]:s.log.entries[s.cursor]
+  const own=sample?subjectFirst(row)[0]:row.bids[0]
+  const local=s.locals.some(b=>b.id===y.id)
+  return '<div class="yourbot"><div><h2>YOUR BOT: ONE FUNCTION</h2>'+
+    (local?'<button class="loadedFile" data-act="local" title="Load other files">✓ '+y.name+' LOADED</button>':'<button class="loadedFile" data-act="local">LOAD YOUR .JS</button>')+
+    '<button data-act="export" title="Active duel · seed '+s.log.seed+'">EXPORT</button><button data-act="import">IMPORT</button></div>'+
+    '<code title="bid({size, ceiling, capacity, order, left}) returns a whole number, or null to pass">bid({size:'+row.size+', ceiling:'+row.ceiling+', capacity:'+own.before+', …})'+to+'<b>'+own.bid+'</b></code></div>'
 }
 
 function table(changes,s) {
@@ -69,8 +100,11 @@ function table(changes,s) {
 const codeLine = ({mark,text}) => '<code class="'+({'+':'added','-':'removed'}[mark]||'kept')+'">'+(mark==='-'?'−':mark)+' '+escapeHTML(text.trim())+'</code>'
 
 function codePanel({x,y}) {
-  const lines=changedLines(codeThatChanged(x.bid,y.bid))
-  return '<button class="code" data-act="code" title="Show both versions in full"><b>THE CODE<br>THAT CHANGED</b><span>'+
+  const all=codeThatChanged(x.bid,y.bid), changed=all.filter(line=>line.mark!==' ')
+  // A single changed line stands alone and large. The rest of the file is one click away.
+  const lines=changed.length===1?changed:changedLines(all)
+  return '<button class="code '+(changed.length===1?'single':'')+'" data-act="code" title="Show both versions in full"><b>'+
+    (changed.length===1?changed[0].mark==='+'?'NEW<br>LINE':'LINE<br>GONE':'THE CODE<br>THAT CHANGED')+'</b><span>'+
     (lines.length?lines.map(codeLine).join(''):'<code class="kept">  Both files hold the same code</code>')+'</span></button>'
 }
 
@@ -87,16 +121,19 @@ export function versions(s) {
   const changes=numbered.filter(({run})=>!s.filter||run.opp.id===s.filter)
   const title=family?y.name+' v1 → v2':x.name+' → '+y.name
   const summary=delta===0?'NO CHANGE':delta>0?'POINTS MORE':'POINTS LESS'
-  return '<div class="heading study"><h1 class="'+(title.length>18?'wideName':'')+'">'+title.replace(' → ',to)+'</h1>'+
+  const picks=highlights([...numbered],rows)
+  const most=Math.max(1,...rows.flatMap(r=>r.scores))
+  return '<div class="heading study"><h1 class="'+(title.length>30?'widest':title.length>18?'wideName':'')+'">'+title.replace(' → ',to)+'</h1>'+
     '<section><small>TOTAL OVER '+seeds.length*rows.length+' DUELS</small><strong>'+totals.join(to)+'</strong></section>'+
     '<section class="delta '+(delta<0?'down':'')+'"><b>'+signed(delta)+'</b><small>'+summary+'</small></section></div>'+
     codePanel(s.comparison)+
-    '<div class="changeTitle"><h2>'+changes.length+' CHANGED ORDERS</h2><b>OF '+count+' · SAME '+seeds.length+' SEEDS · SAME '+rows.length+' OPPONENTS</b><button data-act="configure">VERSIONS</button><button data-act="list">'+(s.list?'HIGHLIGHTS':'LIST ALL')+'</button></div>'+
+    (s.list?'':'<div class="rivals">'+rows.map(row=>rivalBar(row,seeds.length,most)).join('')+'</div>')+
+    '<div class="samples"><section class="changeTitle"><h2>'+changes.length+' ORDERS CHANGED</h2><span>OF '+count+'</span><button data-act="list">'+(s.list?'↶ RESULTS':'LIST ALL')+'</button>'+
+    (s.list?'':'<button popovertarget="orderMap">MAP</button>')+'<button data-act="configure">VERSIONS</button></section>'+
+    (s.list?'':picks.map(orderChip).join('')+mapPanel(s,numbered))+'</div>'+
     (s.list?'<div class="filters">'+rows.map(r=>'<button data-filter="'+r.opp.id+'" aria-pressed="'+(s.filter===r.opp.id)+'">'+r.opp.name+' '+r.scores.join(' → ')+' · '+signed(r.diff)+' · '+r.wins[0]+'W '+r.draws[0]+'D → '+r.wins[1]+'W '+r.draws[1]+'D</button>').join('')+'</div>':'')+
-    (!changes.length?'<div class="samples"><p>Same winner and points on every order. Choose another version or rival.</p></div>':s.list?table(changes,s):
-    '<div class="samples"><div class="legend"><span>OPPONENT · POINTS</span><span>ONE CHANGED ORDER · '+label(x)+' → '+label(y)+'</span><span>'+seeds.length+' SEEDS × 60 <i class="more"></i>MORE <i class="less"></i>FEWER <i class="same"></i>RIVAL’S</span></div>'+
-    highlights([...changes],rows).map(c=>rivalRow(c,s,numbered)).join('')+'</div>')+
-    '<div class="interface"><code>bid({size, ceiling, capacity, order, left}) → integer | null</code><button data-act="local">LOAD YOUR .JS</button><button data-act="export" title="Active duel · seed '+s.log.seed+'">EXPORT LOG</button><button data-act="import">IMPORT LOG</button></div>'
+    (!changes.length?'<p class="nothing">Same winner and points on every order. Choose another version or rival.</p>':s.list?table(changes,s):'')+
+    yourBot(s,picks[0])
 }
 
 export function configure(s) {

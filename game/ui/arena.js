@@ -78,8 +78,9 @@ export function ticket(s) {
 // The road the trucks stand on is the evidence: the whole input a bot received and what it returned.
 function road(s) {
   const row = s.log.entries[s.cursor]
-  return '<div class="road">'+row.bids.map((b,i)=>'<code class="s'+i+'" title="Order '+row.order+' · input before bidding, then the returned value">bid({size:'+row.size+',ceiling:'+row.ceiling+
-    ',capacity:'+b.before+',order:'+row.order+',left:'+(30-row.order)+'})<b>'+to+(s.sealed?'?':b.bid===null&&b.reason==='pass'?'null':bidLabel(b))+'</b></code>').join('')+'</div>'
+  const field = (name,value) => name+':<u>'+value+'</u>'
+  return '<div class="road">'+row.bids.map((b,i)=>'<code class="s'+i+'" title="Order '+row.order+' · input before bidding, then the returned value">bid({'+
+    [field('size',row.size),field('ceiling',row.ceiling),field('capacity',b.before),field('order',row.order),field('left',30-row.order)].join(',')+'})<b>'+to+(s.sealed?'?':b.bid===null&&b.reason==='pass'?'null':bidLabel(b))+'</b></code>').join('')+'</div>'
 }
 
 export function arena(s) {

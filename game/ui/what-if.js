@@ -1,6 +1,7 @@
 import { whatIfOneBidChanges } from '../replay/what-if-one-bid-changes.js'
 import { bidLabel, escapeHTML, pad, to, valid } from './ruler.js'
 import { leadChart } from './lead-chart.js'
+import { face } from './dispatchers.js'
 import { bot } from '../bots/roster.js'
 
 export function tryBid(s,seat,text) {
@@ -8,6 +9,7 @@ export function tryBid(s,seat,text) {
   if(text!=='pass' && (!/^-?\d+$/.test(text)||!Number.isSafeInteger(Number(text)))) {
     throw Error('Enter a whole number or choose Pass.')
   }
+  s.card=false
   s.trial=whatIfOneBidChanges(s.log,s.cursor,Number(seat),text==='pass'?null:Number(text),bot)
 }
 
@@ -29,22 +31,26 @@ export function editBid(s) {
 }
 
 export function trialSummary(s) {
-  const {index,log,hash,next,seat,bid}=s.trial
-  const original=s.log.entries[index], row=log.entries[index]
-  const offer=row.bids[seat-1]
-  const question=s.name(offer.id)+(bid===null?' passes':' bids '+bid)
+  const {index,log,hash,seat,bid}=s.trial
+  const row=log.entries[index], offer=row.bids[seat-1], was=s.log.entries[index].bids[seat-1]
   const reason=valid(offer)||bid===null?'':' · '+offer.reason
-  const verdict=l=>l.victor?s.name(l.victor)+' wins':'Draw'
-  const flips=s.log.victor!==log.victor
-  const effect=next===-1?'No later bid changes':'First bid change · #'+pad(log.entries[next].order)
-  const was=original.bids[seat-1]
-  return '<section class="trial"><button data-act="what" title="Change the bid">'+
-    '<small>WHAT IF</small><b class="'+(question.length>15?'long':'')+'">'+question+'?</b>'+
-    '<small>NOT '+bidLabel(was)+' ON ORDER '+pad(row.order)+reason+'</small></button>'+
-    leadChart(s.log,s.name,s.cursor,s.trial)+
-    '<div><button data-act="effects" class="'+(flips?'flips':'')+'" title="See before and after"><small>'+(flips?'WAS '+(s.log.victor?s.name(s.log.victor).toUpperCase():'A DRAW')+', NOW':'STILL')+'</small><b>'+verdict(log)+'</b>'+
-    '<strong>'+s.log.totals.join('–')+to+log.totals.join('–')+'</strong><small>'+effect+' ↗</small></button>'+
-    '<p><button data-act="effects" title="Full changed hash">WHAT IF #'+hash.slice(0,8)+'</button><button data-act="restore">↶ ORIGINAL</button></p></div></section>'
+  const verdict=l=>{
+    const text=l.victor?s.name(l.victor)+' wins':'Draw'
+    return '<span class="'+(text.length>12?'long':'')+'">'+text+'</span>'
+  }
+  const star=log.victor??offer.id
+  const long=(bidLabel(was)+bidLabel(offer)).length>4
+  // Beats two and three. The first beat, one seed and one hash, stands above.
+  return '<section class="trial"><button class="change" data-act="what" title="Change the bid"><i>2</i>'+
+    '<span class="'+(s.name(offer.id).length>8?'long':'')+'">'+s.name(offer.id)+(bid===null?' passes':' bids')+'</span>'+
+    '<b class="'+(long?'long':'')+'"><s>'+bidLabel(was)+'</s>'+to+'<em>'+bidLabel(offer)+'</em></b>'+
+    '<small>ORDER '+pad(row.order)+reason+'</small></button>'+
+    '<button class="flip" data-act="effects" title="See both logs side by side"><i>3</i>'+
+    '<span class="who">'+verdict(s.log)+verdict(log)+'</span>'+
+    '<strong><s>'+s.log.totals.join('–')+'</s>'+to+'<em>'+log.totals.join('–')+'</em></strong>'+
+    '<small>'+log.bots.map(s.name).join(' – ')+' · what-if log #'+hash.slice(0,8)+' ↗</small></button>'+
+    face(star,row.bids.findIndex(b=>b.id===star),log.victor?'win':'pass')+
+    leadChart(s.log,s.name,s.trial)+'</section>'
 }
 
 export function effects(s) {

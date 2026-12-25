@@ -1,5 +1,5 @@
 import { explanation, winningBid } from '../replay/explain.js'
-import { escapeHTML, pad, priceRuler, bidLabel, to } from './ruler.js'
+import { escapeHTML, pad, priceRuler, bidLabel } from './ruler.js'
 import { botMenu, seedControl, transport, mood } from './arena.js'
 import { book } from './book.js'
 import { face } from './dispatchers.js'
@@ -33,20 +33,27 @@ export function replay(s) {
   const sum = winner && !sealed ? bids[winner-1].bid+' − '+cost+' = +'+gain : sealed?'SEALED':'0 PTS'
   const compact = !winner || note.length>75 || bids.some(b=>b.id.startsWith('local-'))
   const speaker = winner && !sealed ? winner-1 : 0
-  return '<div class="proofbar">'+seedControl(s)+'<button data-act="proof"><small>'+(s.imported?'IMPORTED':'LOG')+' SHA-256</small>'+proof.original.slice(0,8)+'</button>'+
-    to+'<button data-act="proof"><small>RE-RUN SHA-256</small>'+proof.repeated.slice(0,8)+'</button>'+
+  const turn = '<button data-act="turn" title="Last change to the final lead or draw">★ TURN</button>'
+  // A changed bid is told in three beats. The order card and the book wait behind one button.
+  const story = s.trial && !s.card
+  const quiet = story?' hidden':''
+  return '<div class="proofbar">'+(story?'<i>1</i>':'')+seedControl(s)+'<button data-act="proof"><small>'+(s.imported?'IMPORTED':'LOG')+' SHA-256</small>'+proof.original.slice(0,8)+'</button>'+
+    '<span class="equal">'+(proof.match?'=':'≠')+'</span><button data-act="proof"><small>RE-RUN SHA-256</small>'+proof.repeated.slice(0,8)+'</button>'+
     '<button class="'+(proof.match?'good':'bad')+'" data-act="proof">'+(proof.match?'✓ MATCH':'MISMATCH')+'</button></div>'+
-    '<div class="outcomes"><b>SAME<br>ORDER</b>'+outcome(s,order-1)+'<span>⇄</span>'+outcome(s,order+29)+'</div>'+
-    '<main class="review"><section class="receipt"><div>ORDER '+pad(order)+' · SIZE '+size+'<b>'+sum+'</b></div>'+
+    '<div class="outcomes"'+quiet+'><b>SAME<br>ORDER</b>'+outcome(s,order-1)+'<span>⇄</span>'+outcome(s,order+29)+'</div>'+
+    '<main class="review"'+quiet+'><section class="receipt"><div>ORDER '+pad(order)+' · SIZE '+size+'<b>'+sum+'</b></div>'+
     priceRuler(row,sealed)+'</section><section class="why '+(compact?'compact':'')+(tie?' tied':'')+'">'+
     '<h2>'+escapeHTML(note)+'</h2>'+
     (sealed?'':advice(loser)+(winner||ceiling<=cost?'':advice(1)))+
     '<div class="running">'+bids.map((b,i)=>'<b class="s'+i+'">'+(i?'◆':'●')+' '+s.name(b.id)+' · '+(sealed?b.before:b.capacity)+' left · '+(b.total-(sealed&&winner===i+1?gain:0))+' pts</b>').join('')+'</div></section>'+
     '<div class="teller">'+face(bids[speaker].id,speaker,mood(row,speaker,sealed))+'</div></main>'+
-    '<div class="toolbar">'+transport(s)+'<b>'+(cursor+1)+' / 60</b><button data-act="turn" title="Last change to the final lead or draw">★ TURN</button>'+
-    '<button data-act="what">WHAT IF?</button><button data-act="rerun">RE-RUN + COMPARE</button><button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
+    (story?trialSummary(s):'')+
+    '<div class="toolbar">'+transport(s)+'<b>'+(cursor+1)+' / 60</b>'+
+    (story?'<button data-act="card" title="Envelopes, price ruler and reason of this order">ORDER CARD</button><button data-act="what">CHANGE BID</button><button data-act="restore">↶ ORIGINAL</button><button data-act="rerun">RE-RUN</button>':
+      turn+(s.trial?'<button data-act="card" class="back">↶ WHAT IF</button>':'')+
+      '<button data-act="what">'+(s.trial?'CHANGE BID':'WHAT IF?')+'</button><button data-act="rerun">RE-RUN'+(s.trial?'':' + COMPARE')+'</button>')+'<button popovertarget="replayTools">BOTS & LOG</button><button data-act="link">COPY LINK</button></div>'+
     '<div popover id="replayTools"><h2>Replay settings</h2><p>Final · '+log.bots.map((id,i)=>s.name(id)+' '+log.totals[i]).join(' / ')+' · '+(log.victor?s.name(log.victor)+' wins':'Draw')+'</p>'+
     log.bots.map((id,i)=>botMenu(s,id,'bot'+i,'Bot '+(i?'B':'A'))).join('')+
-    '<button data-act="export">EXPORT LOG</button><button data-act="import">IMPORT LOG</button></div>'+
-    (s.trial?trialSummary(s):book(log,cursor,sealed,s.turn,s.name,true))
+    '<button data-act="export">EXPORT LOG</button><button data-act="import">IMPORT LOG</button>'+(story?turn:'')+'</div>'+
+    (story?'':book(log,cursor,sealed,s.turn,s.name,true))
 }

@@ -2,5 +2,5 @@
   {"name":"1-live-duel.png","query":"#arena?a=sprint&b=taktik&seed=2701&entry=49"},
   {"name":"2-replay.png","query":"#replay?a=sprint&b=taktik&seed=2701&entry=47&seat=2&bid=8"},
   {"name":"3-leaderboard.png","query":"#league?a=sprint&b=taktik&seed=2701&entry=49"},
-  {"name":"4-versions.png","query":"#versions?a=sprint&b=taktik&seed=2701&entry=49"}
+  {"name":"4-versions.png","query":"#versions?a=sprint&b=taktik&seed=2701&entry=49","files":["tests/taktik-v1.js","tests/taktik-v2.js"]}
 ]

@@ -1,4 +1,4 @@
-.meta{height:70px;padding:0 24px;gap:22px;border-bottom:var(--line);background:#ffe45c}
+.meta{height:66px;padding:0 24px;gap:22px;border-bottom:var(--line);background:#ffe45c}
 #seedForm,#seedForm label,.hash{display:flex;align-items:center;gap:8px}
 #seedForm{gap:0;font-size:26px;font-weight:800}
 #seed{width:146px;background:transparent;border:0;border-bottom:3px solid;font-size:54px;font-weight:800;text-align:center;height:58px;padding:0}
@@ -10,7 +10,7 @@
 .phase small{display:block;font-size:21px;letter-spacing:.2px;margin-top:3px}
 
 /* the dock: one scene, two trucks, one ticket */
-.arena{height:400px;display:grid;grid-template-columns:372px 492px 372px;gap:14px;justify-content:center;overflow:hidden;
+.arena{height:396px;display:grid;grid-template-columns:372px 492px 372px;gap:14px;justify-content:center;overflow:hidden;
   background:radial-gradient(circle at 50% 46%,#ffe762 0 430px,transparent 431px)}
 .side{position:relative;height:400px}
 .arena:has(.s0.winner){background:repeating-conic-gradient(from 0deg at 34% 52%,#fffbe0 0 8deg,#ffda24 8deg 20deg) 0 0/394px 100% no-repeat,var(--yellow)}
@@ -55,15 +55,16 @@ option{font-size:24px}
 .result.sx{background:#e3e7eb;color:var(--ink)}
 .result.sx b{font-size:33px}
 
-.road{height:34px;background:var(--ink);color:#e9edf1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
-.road code{font:600 18.5px/1 Plex,monospace;white-space:nowrap;text-align:center;letter-spacing:-.6px}
-.road b{color:var(--yellow);font-size:23px}
+.road{height:38px;background:var(--ink);color:#e9edf1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.road code{font:700 27px/1 Barlow,sans-serif;white-space:nowrap;text-align:center;color:#aab5c0}
+.road u{text-decoration:none;color:white}
+.road b{color:var(--yellow);font-size:32px}
 .road code+code{border-left:3px solid var(--yellow)}
 
-.toolbar{height:48px;border-bottom:var(--line);background:white;padding:0 24px;gap:16px}
+.toolbar{height:42px;border-bottom:var(--line);background:white;padding:0 24px;gap:16px}
 .toolbar>b{font-size:27px;white-space:nowrap}
 .transport{gap:5px}
-.transport button,.transport select,.toolbar>button{height:37px;padding:2px 13px;font-size:22px}
+.transport button,.transport select,.toolbar>button{height:33px;padding:2px 13px;font-size:22px}
 .transport button{font-size:18px}
 .transport [data-act=play]{background:var(--ink);color:white;min-width:120px;font-size:23px}
 .toolbar #scrub{flex:1;accent-color:var(--ink);cursor:pointer;min-width:60px}
@@ -89,14 +90,14 @@ option{font-size:24px}
 .track [aria-current=true] i:not(.won){background:var(--yellow)}
 .track em{position:absolute;bottom:0;right:0;background:var(--ink);color:var(--yellow);padding:0 2px;font:800 13px/14px Barlow}
 
-.highlights{display:grid;grid-template-columns:1fr 1fr;height:36px;border-top:3px solid var(--ink);background:var(--yellow)}
-.highlights button{padding:0 12px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;white-space:nowrap;line-height:1}
+.highlights{display:grid;grid-template-columns:1fr 1fr;height:46px;border-top:3px solid var(--ink);background:var(--yellow)}
+.highlights button{padding:0 12px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;gap:12px;font-size:36px;letter-spacing:-.3px;white-space:nowrap;line-height:1}
 .highlights button+button{border-left:3px solid}
 .highlights button:hover{background:white}
-.highlights small{font-size:20px;font-weight:700}
-.highlights strong{font-size:29px}
+.highlights small{font-size:24px;font-weight:700}
+.highlights strong{font-size:36px}
 .highlights b{overflow:hidden;text-overflow:ellipsis}
-.highlights .face{width:44px;height:34px}
+.highlights .face{width:54px;height:42px}
 
 @media(prefers-reduced-motion:no-preference){
   .fresh>*{animation:land .38s calc(var(--n)*.05s) cubic-bezier(.3,1.5,.6,1) backwards}

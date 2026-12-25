@@ -12,8 +12,8 @@ function highlights(s) {
   return '<div class="highlights"><button data-page="2"><small>LEAGUE #1</small>'+
     face(leader.bot.id,0,'head',true)+'<b>'+leader.bot.name.toUpperCase()+'</b><strong>'+leader.points+' PTS</strong>'+
     '<small>'+s.league.games.length+' DUELS ↗</small></button>'+
-    '<button data-page="3"><small>VERSIONS</small><b>'+pair+'</b><strong>'+(delta>0?'+':'')+delta+
-    ' PTS</strong><small>'+changed.length+' ORDERS CHANGED ↗</small></button></div>'
+    '<button data-page="3" title="'+changed.length+' orders changed"><small>VERSIONS</small><b>'+pair+'</b><strong>'+(delta>0?'+':'')+delta+
+    ' PTS ↗</strong></button></div>'
 }
 
 export function frame(s, content) {
