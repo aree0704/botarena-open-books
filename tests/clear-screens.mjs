@@ -116,6 +116,22 @@ try {
     assert.equal(await js('document.querySelectorAll(".changes>button").length'),study.changed.filter(c=>c.run.opp.id==='sprint').length)
     await click('.changeTitle [data-act=list]')
     assert.equal(await seen('.versus'),true)
+
+    // A worse version with many changed lines: red bars, minus sign, still one screen.
+    await click('[data-act=configure]')
+    await js(`document.querySelector('#before').value='taktik';document.querySelector('#after').value='sprint1'
+      document.querySelector('#opp0').value='kante';document.querySelector('#config button').click()`)
+    const worse = compareVersions(bot('taktik'),bot('sprint1'),['kante','marge','zufall'].map(bot),leagueSeeds,replayFromSeed)
+    assert.ok(worse.rows.every(row=>row.diff<0))
+    assert.equal(await text('.delta b'),signed(worse.delta))
+    assert.deepEqual((await all('.versus .bar b')).map(Number),worse.rows.map(row=>row.scores[1]))
+    assert.equal(await js('document.querySelectorAll(".bar .cut").length'),3)
+    assert.match(await text('.loadedFile'),/LOAD YOUR/)
+    for (const width of widths) {
+      await resize(width,width*.625)
+      await wait(60)
+      await fits()
+    }
     console.log('OK ·',inputs,'inputs: sample files equal both Taktik versions · three beats, order card, league figures, 3 bars, file name, call and map equal the engine at 3 widths')
   })
 } finally { server.kill() }
