@@ -47,7 +47,7 @@ export function leadChart(log, name, trial, width=1224, height=268) {
     '<defs><pattern id="gained" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff3a6"/><path d="M0 14L14 0M-3 3L3 -3M11 17L17 11" stroke="#ffda24" stroke-width="5"/></pattern></defs>'+
     '<rect width="'+width+'" height="'+zero+'" fill="#fff"/><rect y="'+zero+'" width="'+width+'" height="'+(height-zero)+'" fill="#d5dde6"/>'+
     '<path d="'+between+'" fill="url(#gained)"/>'+
-    '<path d="M'+x(fork-.5).toFixed(1)+' 0V'+height+'" stroke="#111518" stroke-width="3" stroke-dasharray="9 7"/>'+
+    '<path d="M'+x(fork-.5).toFixed(1)+' 0V'+(fork-from<8?height-66:height)+'" stroke="#111518" stroke-width="3" stroke-dasharray="9 7"/>'+
     '<path d="M0 '+zero+'H'+width+'" stroke="#111518" stroke-width="4"/>'+
     '<g font-size="50" font-weight="800" fill="#111518"><text x="'+(right-8)+'" y="52" text-anchor="end">'+name(log.bots[0]).toUpperCase()+' AHEAD</text>'+
     '<text x="16" y="'+(height-13)+'">'+name(log.bots[1]).toUpperCase()+' AHEAD</text></g>'+

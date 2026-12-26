@@ -1,12 +1,17 @@
 import { face, truck } from './dispatchers.js'
-import { bidLabel, priceRuler, pad, escapeHTML, to, valid } from './ruler.js'
+import { bidLabel, priceRuler, pad, escapeHTML, to } from './ruler.js'
 import { book } from './book.js'
+import { ruleBadge } from './rule-check.js'
+import { whyItWasWon } from '../replay/explain.js'
 
-export function transport(s) {
+const speedControl = s =>
+  '<select aria-label="Playback speed" id="speed">'+[0.5,1,2,4].map(n=>'<option value="'+n+'" '+(n===s.speed?'selected':'')+'>'+n+'×</option>').join('')+'</select>'
+
+export function transport(s, speed=true) {
   return '<div class="transport"><button data-act="start" title="First entry · Home">|◀</button><button data-act="back" title="Previous · Left arrow">◀</button>'+
     '<button data-act="play">'+(s.running?'Ⅱ PAUSE':s.cursor===59&&!s.sealed?'↺ RESTART':'▶ PLAY')+'</button>'+
     '<button data-act="next" title="Next · Right arrow">▶</button><button data-act="end" title="Last entry · End">▶|</button>'+
-    '<select aria-label="Playback speed" id="speed">'+[0.5,1,2,4].map(n=>'<option value="'+n+'" '+(n===s.speed?'selected':'')+'>'+n+'×</option>').join('')+'</select></div>'
+    (speed?speedControl(s):'')+'</div>'
 }
 
 export function seedControl(s) {
@@ -51,28 +56,25 @@ function side(s, seat) {
     truck(cargo,seat,loaded?row.size:0)+'</aside>'
 }
 
-export function reasonLine(row, sealed) {
-  const {winner,bids,cost,size,ceiling} = row
-  if (sealed) return 'BOTH BIDS HIDDEN'
-  const invalid = bids.filter(b=>!['valid','pass'].includes(b.reason))
-  if (invalid.length) return 'Invalid · '+invalid.map(b=>b.reason).join(' / ')
-  if (winner && bids.every(valid)) {
-    const gap = Math.abs(bids[0].bid-bids[1].bid)
-    return gap ? 'lowest valid bid wins by '+gap : 'equal bids · seat 1 has priority'
-  }
-  if (winner) return row.outcome
-  return ceiling<=cost?'ceiling ≤ cost':bids.every(b=>b.before<size)?'neither has room':'both passed'
-}
-
+// The ticket ends on the verdict: who wins and why in one sentence, then what it cost and brought.
 export function ticket(s) {
   const row = s.log.entries[s.cursor]
-  const {winner,bids,order,cost,size,ceiling,gain} = row
-  const title = s.sealed?'BIDS SEALED':winner?s.name(bids[winner-1].id)+(s.cursor===59?' WINS ORDER':' WINS'):ceiling<=cost?'NO VALID BID EXISTS':'UNASSIGNED'
-  const calc = s.sealed?'WAITING':!winner?'0 PTS':bids[winner-1].bid+' − '+cost+' = +'+gain
-  const reason = reasonLine(row,s.sealed)
+  const {winner,order,cost,size} = row
+  const [verdict,account] = s.sealed ? ['BOTH BIDS HIDDEN','They open together'] : whyItWasWon(row,s.name)
   return '<article class="ticket"><div class="order"><b>ORDER '+pad(order)+'</b><span class="units">'+'<i></i>'.repeat(size)+'</span><span title="3 points per unit">SIZE '+size+' · COST '+cost+'</span></div>'+
-    priceRuler(row,s.sealed)+'<div class="ruling '+(reason.length>32?'long':'')+'">'+escapeHTML(reason)+'</div>'+
-    '<div class="result s'+(winner&&!s.sealed?winner-1:'x')+'"><b class="'+(title.length>16?'long':'')+'">'+escapeHTML(title)+'</b><strong>'+calc+'</strong></div></article>'
+    priceRuler(row,s.sealed)+
+    '<div class="result s'+(winner&&!s.sealed?winner-1:'x')+'"><div class="ruling '+(verdict.length>48?'long':'')+'">'+escapeHTML(verdict)+'</div>'+
+    '<strong class="'+(account.length>42?'long':'')+'">'+escapeHTML(account)+'</strong></div></article>'
+}
+
+// League and comparison in the last band, each a door to its screen.
+function highlights(s) {
+  const leader=s.league.table[0]
+  const {x,y,delta,changed}=s.comparison
+  const pair=y.id+'1'===x.id ? y.name+' v1'+to+'v2' : x.name+to+y.name
+  return '<div class="highlights"><button data-page="2" title="'+s.league.games.length+' duels"><small>LEAGUE #1</small>'+
+    face(leader.bot.id,0,'head',true)+'<b>'+leader.bot.name+'</b><strong>'+leader.points+'</strong></button>'+
+    '<button data-page="3" title="'+changed.length+' orders changed"><b>'+pair+'</b><strong>'+(delta>0?'+':'')+delta+'</strong></button></div>'
 }
 
 // The road the trucks stand on is the evidence: the whole input a bot received and what it returned.
@@ -85,16 +87,15 @@ function road(s) {
 
 export function arena(s) {
   const {log,cursor,proof,sealed} = s
-  const {playing,order} = log.entries[cursor]
   const finished = cursor===log.entries.length-1&&!sealed
-  const phase = finished?(log.victor?s.name(log.victor)+' WINS DUEL':'DUEL DRAW'):'PLAYING '+playing+' OF 2'
+  const phase = finished?(log.victor?s.name(log.victor)+' WINS DUEL':'DUEL DRAW'):'ORDER '+pad(log.entries[cursor].order)+' / 30'
   return '<div class="meta">'+seedControl(s)+
     '<button class="hash" data-act="proof"><small>LOG<br>SHA-256</small>'+proof.original.slice(0,8)+'</button>'+
-    '<button data-act="rerun" class="status '+(proof.match?'good':'bad')+'">RE-RUN '+(proof.match?'✓ MATCH':'× MISMATCH')+'</button>'+
-    '<div class="phase">'+phase+'<small>'+(finished?'HIGHEST TWO-PLAYING TOTAL WINS':playing===2?'SAME ORDERS, SEATS SWAPPED':'THEN AGAIN WITH SEATS SWAPPED')+'</small></div></div>'+
+    '<button data-act="rerun" class="status '+(proof.match?'good':'bad')+'">RE-RUN<br>'+(proof.match?'✓ MATCH':'× DIFFERS')+'</button>'+ruleBadge(s.rules)+'</div>'+
     '<main class="arena">'+side(s,0)+ticket(s)+side(s,1)+'</main>'+road(s)+
-    '<div class="toolbar">'+transport(s)+'<b>ORDER '+pad(order)+' / 30</b>'+
-    '<input id="scrub" type="range" aria-label="Order" min="0" max="59" value="'+cursor+'">'+
-    '<button data-act="export" title="Save this duel log">EXPORT JSON</button><button data-act="import" title="Open and check a saved duel log">IMPORT</button><button data-page="1">REPLAY ↗</button></div>'+
-    book(log,cursor,sealed,s.turn,s.name)
+    book(log,cursor,sealed,s.turn,s.name)+
+    '<div class="toolbar">'+transport(s,false)+'<b class="phase">'+phase+'</b>'+highlights(s)+
+    '<button popovertarget="logTools" title="Export, import, speed, entry">LOG ▴</button><div popover id="logTools"><h2>Duel log and playback</h2>'+
+    '<label>ENTRY <input id="scrub" type="range" aria-label="Order" min="0" max="59" value="'+cursor+'"></label><label>SPEED '+speedControl(s)+'</label>'+
+    '<button data-act="export" title="Save this duel log">EXPORT JSON</button><button data-act="import" title="Open and check a saved duel log">IMPORT</button><button data-page="1">REPLAY ↗</button></div></div>'
 }

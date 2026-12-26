@@ -6,6 +6,7 @@ import { developer, template } from './developer.js'
 import { workshop } from './workshop.js'
 import { escapeHTML } from './ruler.js'
 import { frame, help } from './frame.js'
+import { ruleDetails } from './rule-check.js'
 import { editBid, effects, tryBid } from './what-if.js'
 
 const $ = id => document.getElementById(id)
@@ -80,7 +81,7 @@ export function start(s, engine) {
   }
   function load(log,cursor=0,page=s.page,imported=false) {
     if (log.bots.some(id=>!engine.bot(id))) throw Error('Unknown bot. Load the matching local module first.')
-    Object.assign(s,{log,imported,proof:engine.verify(log),turn:engine.turningPoint(log)})
+    Object.assign(s,{log,imported,proof:engine.verify(log),rules:engine.checkRules(log),turn:engine.turningPoint(log)})
     go(cursor,page)
   }
   function duel(a,b,seed,cursor=0,page=s.page) {
@@ -135,6 +136,11 @@ export function start(s, engine) {
       if (act==='rerun') s.proof=engine.verify(s.log)
       paint()
       show(proofDetails(s))
+    }
+    if (act==='rules') {
+      pause()
+      paint()
+      show(ruleDetails(s.page===1&&s.trial&&!s.card?s.trial.rules:s.rules))
     }
     if (act==='link') {
       if (s.imported&&!s.proof.match) return toast('This edit needs a JSON export to preserve it.')

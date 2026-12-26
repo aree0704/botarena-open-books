@@ -1,4 +1,6 @@
 import { whatIfOneBidChanges } from '../replay/what-if-one-bid-changes.js'
+import { checkEveryOrderAgainstTheRules } from '../rules/check-every-order.js'
+import { ruleBadge, ruleLines } from './rule-check.js'
 import { bidLabel, escapeHTML, pad, to, valid } from './ruler.js'
 import { leadChart } from './lead-chart.js'
 import { face } from './dispatchers.js'
@@ -11,6 +13,8 @@ export function tryBid(s,seat,text) {
   }
   s.card=false
   s.trial=whatIfOneBidChanges(s.log,s.cursor,Number(seat),text==='pass'?null:Number(text),bot)
+  // The changed duel must keep the rules as well.
+  s.trial.rules=checkEveryOrderAgainstTheRules(s.trial.log)
 }
 
 function winner(s,row) {
@@ -50,7 +54,8 @@ export function trialSummary(s) {
     '<strong><s>'+s.log.totals.join('–')+'</s>'+to+'<em>'+log.totals.join('–')+'</em></strong>'+
     '<small>'+log.bots.map(s.name).join(' – ')+' · what-if log #'+hash.slice(0,8)+' ↗</small></button>'+
     face(star,row.bids.findIndex(b=>b.id===star),log.victor?'win':'pass')+
-    leadChart(s.log,s.name,s.trial)+'</section>'
+    leadChart(s.log,s.name,s.trial,796)+
+    '<div class="ruleCard">'+ruleBadge(s.trial.rules,'RULES')+'<ul>'+ruleLines(row,s.trial.rules.rows[index])+'</ul></div></section>'
 }
 
 export function effects(s) {

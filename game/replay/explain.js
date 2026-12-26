@@ -7,6 +7,21 @@ export function winningBid(row, seat) {
   return 'Bid '+limit+' to win'+(other.reason === 'valid' && seat === 0 ? ' on a tie' : '')
 }
 
+// The verdict in one sentence, and what it cost and brought the winner.
+export function whyItWasWon(row, name) {
+  const {bids, winner, size, cost, ceiling, gain} = row
+  const broken = bids.filter(({reason}) => !['valid','pass'].includes(reason)).map(({reason}) => reason).join(' / ')
+  if (!winner) {
+    const cause = cost >= ceiling ? 'no valid bid exists' : broken ? 'no bid is valid' :
+      bids.every(({before}) => before < size) ? 'neither bot has room' : 'both pass'
+    return ['Nobody wins: '+cause, cost >= ceiling ? 'Ceiling '+ceiling+', cost '+cost+': 0 points' : broken ? 'Invalid: '+broken : 'No space spent, 0 points']
+  }
+  const {id, bid} = bids[winner-1], other = bids[2-winner]
+  const cause = other.reason !== 'valid' ? bid+' is the only valid bid' :
+    other.bid === bid ? 'both bid '+bid+', ties go to Seat 1' : bid+' is the lowest valid bid'
+  return [name(id)+' wins: '+cause, 'Spends '+size+(size > 1 ? ' units' : ' unit')+', earns '+bid+' − '+cost+' = +'+gain]
+}
+
 export function explanation(row, name) {
   const {bids, winner, size, cost, ceiling} = row
   const [a,b] = bids

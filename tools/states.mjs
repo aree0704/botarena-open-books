@@ -1,4 +1,4 @@
-// States outside the four pictures on review sheets of four: node tools/states.mjs [port] [sheet]  ->  .work/look/states-1.jpg to -3.jpg
+// States outside the four pictures on review sheets of four: node tools/states.mjs [port] [sheet]  ->  .work/look/states-1.jpg to -4.jpg
 import { chrome } from './chrome.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -7,6 +7,17 @@ const origin = 'http://127.0.0.1:'+(process.argv[2]||18640)+'/'
 const duel = 'a=sprint&b=taktik&seed=2701&entry='
 const click = q=>'document.querySelector('+JSON.stringify(q)+').dispatchEvent(new MouseEvent("click",{bubbles:true}))'
 const play = click('[data-act=play]')
+const forge = `(async()=>{
+  const {replayFromSeed} = await import('./replay/replay-from-seed.js')
+  const {bot} = await import('./bots/roster.js')
+  const log = replayFromSeed(2701,bot('sprint'),bot('taktik'))
+  log.entries[48].gain++
+  const data = new DataTransfer(), el = document.getElementById('json')
+  data.items.add(new File([JSON.stringify(log)],'forged.json'))
+  el.files = data.files
+  el.dispatchEvent(new Event('change',{bubbles:true}))
+  await new Promise(done=>setTimeout(done,200))
+})()`
 const groups = [[
   ['#arena?'+duel+'48',play],
   ['#arena?'+duel+'52'],
@@ -22,6 +33,12 @@ const groups = [[
   ['#replay?'+duel+'47&seat=2&bid=8',click('[data-act=card]')],
   ['#versions?'+duel+'51',click('[popovertarget=orderMap]')],
   ['#versions?'+duel+'51',click('.versus')]
+],[
+  // A forged gain: red on both screens. Then the dialog, and an order nobody can win.
+  ['#arena?'+duel+'49',forge+'.then(()=>{'+click('dialog .close')+';'+click('nav [data-page="0"]')+'})'],
+  ['#arena?'+duel+'49',forge+'.then(()=>'+click('dialog .close')+')'],
+  ['#arena?'+duel+'49',click('.rulecheck')],
+  ['#arena?a=sparfuchs&b=zufall&seed=77&entry=5']
 ]]
 // One sheet: node tools/states.mjs [port] [sheet]
 const only = Number(process.argv[3]||0)

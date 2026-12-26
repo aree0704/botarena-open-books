@@ -26,7 +26,7 @@ nav button{display:flex;align-items:center;gap:8px;background:transparent;color:
 nav small{font:600 16px/1 Plex;border:1px solid;padding:3px 5px}
 nav [aria-current=true]{background:var(--yellow);color:var(--ink)}
 nav .help{width:36px;height:36px;justify-content:center;border:2px solid #fff;padding:0;font-size:25px}
-footer.rules{height:32px;background:var(--ink);color:white;justify-content:space-between;font:700 22px/1 Barlow;white-space:nowrap;padding:0 23px;gap:5px}
+footer.rules{height:32px;background:var(--ink);color:white;justify-content:space-between;font:700 24px/1 Barlow;letter-spacing:-.1px;white-space:nowrap;padding:0 20px;gap:5px}
 .rules b{font-weight:700}
 .rules i{color:var(--yellow);font-style:normal}
 dialog{width:710px;max-width:95%;padding:38px;border:4px solid var(--ink);background:white;color:var(--ink);box-shadow:9px 9px var(--ink)}

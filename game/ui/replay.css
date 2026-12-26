@@ -16,7 +16,15 @@
 .outcome b{font-size:39px;overflow:hidden;text-overflow:ellipsis}
 .outcome[aria-pressed=true]{background:var(--yellow)}
 
-.review{display:grid;grid-template-columns:470px 1fr 218px;align-items:center;gap:20px;margin:0 24px;height:374px}
+.review{display:grid;grid-template-columns:470px 1fr 218px;align-items:center;gap:20px;margin:0 24px;height:336px}
+/* what the rule check found for the order shown */
+.ruleStrip{display:flex;align-items:stretch;height:48px;border-top:var(--line);background:white}
+.ruleStrip .rulecheck{border-width:0 3px 0 0;font-size:31px;padding:0 14px 0 24px}
+.ruleStrip ul,.ruleCard ul{list-style:none;margin:0;padding:0;font-weight:800;white-space:nowrap}
+.ruleStrip ul{flex:1;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 20px;font-size:23px;min-width:0}
+:is(.ruleStrip,.ruleCard) li i{font-style:normal;color:var(--green);margin-right:.25em}
+:is(.ruleStrip,.ruleCard) .broken{background:#b92511;color:white}
+:is(.ruleStrip,.ruleCard) .broken i{color:white}
 .receipt{background:white;border:4px solid var(--ink);box-shadow:6px 6px var(--ink)}
 .receipt>div{display:flex;justify-content:space-between;padding:6px 16px;font-size:29px;font-weight:800;border-bottom:4px dashed}
 .receipt .ruler{margin:5px auto 6px}
@@ -75,7 +83,12 @@
 .trial .flip :is(s,em){font-style:normal;text-decoration:none;color:#5a6672}
 .trial .flip em{color:var(--ink);background:var(--yellow);padding:3px 8px 10px 4px}
 .trial>.face{position:absolute;right:28px;top:26px;width:176px;height:212px;pointer-events:none}
-.trial .lead{grid-column:1/-1;width:1232px;height:276px;border:4px solid var(--ink);cursor:pointer;overflow:hidden}
+.trial .lead{grid-column:1/-1;width:804px;height:276px;border:4px solid var(--ink);cursor:pointer;overflow:hidden}
+.ruleCard{position:absolute;right:24px;bottom:10px;width:414px;height:276px;border:4px solid var(--ink);background:white;display:flex;flex-direction:column}
+.ruleCard .rulecheck{border:0;border-bottom:4px solid var(--ink);height:66px;font-size:54px;padding:0 0 4px;gap:14px}
+.ruleCard .rulecheck em{font-size:62px}
+.ruleCard ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 10px;font-size:47px;line-height:1;letter-spacing:-.8px}
+.ruleCard li:last-child{display:none}
 [data-act=card]{background:var(--ink);color:white}
 [data-act=card].back{background:var(--yellow);color:var(--ink)}
 #experiment fieldset{border:var(--line);padding:12px 20px;margin:10px 0 18px}

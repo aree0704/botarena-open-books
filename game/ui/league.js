@@ -12,10 +12,10 @@ function stack(row, i, last, top) {
 }
 
 export function leaderboard(s) {
-  const {table, games, seeds} = s.league
-  return '<div class="heading"><h1>LEADERBOARD</h1><div class="basis"><strong>'+games.length+' DUELS</strong>ROUND ROBIN · BOTH SEAT ORDERS</div>'+
-    '<div class="points"><b>WIN 3</b><b>DRAW 1</b><b>LOSS 0</b></div>'+
-    '<button data-act="archive">'+(s.archive?'CURRENT SIX':'INCLUDE V1 BOTS')+'</button></div>'+
+  const {table, games, seeds, rules} = s.league
+  return '<div class="heading"><h1>LEADERBOARD</h1><div class="basis"><strong>'+games.length+' DUELS</strong></div>'+
+    '<div class="audit2 '+(rules.ok?'good':'bad')+'" title="The rule check judged every order of all '+games.length+' duels again">RULES '+rules.passed+'/'+rules.total+(rules.ok?' ✓':' ×')+'</div>'+
+    '<button data-act="archive">'+(s.archive?'CURRENT<br>SIX':'INCLUDE<br>V1 BOTS')+'</button></div>'+
     '<main class="league"><section class="ranks '+(table.length>6?'many':'')+'" style="--count:'+table.length+'">'+
     table.map((row,i)=>stack(row,i,table.length-1,table[0].points)).join('')+
     (table.length>6?'':'<p class="idea"><b>'+table[0].bot.name+'</b> '+table[0].bot.idea.replace(/^./,c=>c.toLowerCase())+'</p>')+
@@ -26,7 +26,7 @@ export function leaderboard(s) {
       if (!p) return '<b class="self" title="'+bot.name+'">'+face(bot.id,0,'head',true)+'</b>'
       return '<button data-pair="'+i+'-'+j+'" class="'+(p.w>p.l?'higher':p.w<p.l?'lower':'level')+'" title="'+bot.name+' vs '+opp.name+' · '+p.w+'W '+p.d+'D '+p.l+'L">'+p.w+'</button>'
     }).join('')).join('')+'</div><p>Row’s wins against column, of '+seeds.length+' · click: replay</p></section></main>'+
-    '<div class="notes"><b>EQUAL POINTS: HIGHER AVERAGE SCORE LEADS</b><code>SEEDS '+seeds.join(' ')+'</code></div>'
+    '<div class="notes"><b>ROUND ROBIN, BOTH SEATS · WIN 3, DRAW 1, LOSS 0 · EQUAL POINTS: HIGHER AVERAGE LEADS</b><code>SEEDS '+seeds.join(' ')+'</code></div>'
 }
 
 export function pairDetails(s,pair) {

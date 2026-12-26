@@ -3,57 +3,69 @@
 #seedForm{gap:0;font-size:26px;font-weight:800}
 #seed{width:146px;background:transparent;border:0;border-bottom:3px solid;font-size:54px;font-weight:800;text-align:center;height:58px;padding:0}
 #seedForm button{background:transparent;padding:4px 7px;margin-left:6px;border:0}
-.hash{font-size:54px;line-height:.95;gap:14px;text-transform:none;padding:2px 18px;height:58px}
-.hash small{font-size:18px;text-align:right}
-.status{font-size:28px;height:58px;padding:0 18px}
-.phase{margin-left:auto;font-size:39px;text-transform:uppercase;font-weight:800;text-align:right;line-height:.95}
-.phase small{display:block;font-size:21px;letter-spacing:.2px;margin-top:3px}
+.meta{gap:0}
+.hash{font-size:54px;line-height:.95;gap:10px;text-transform:none;padding:2px 12px;height:58px;margin-left:20px}
+.hash small{font-size:24px;line-height:.95;text-align:right}
+.status{font-size:26px;line-height:.92;height:58px;padding:0 12px;border-left:0;white-space:nowrap}
+/* the answer of the independent rule check, on every screen that shows a log */
+.rulecheck{display:flex;align-items:center;justify-content:center;gap:12px;font-size:40px;line-height:1;white-space:nowrap;text-transform:uppercase}
+.rulecheck em{font-style:normal}
+.meta .rulecheck{margin-left:auto;height:63px;margin-right:-24px;padding:0 22px;border-width:0 0 0 3px;font-size:50px;overflow:hidden}
+.meta .rulecheck b{font-size:66px;line-height:54px;padding-bottom:6px;letter-spacing:-1px}
+.meta .rulecheck em{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:white;color:var(--green);font-size:46px;font-weight:800}
+.meta .rulecheck.bad em{color:#b92511}
+.ruleDetails ol{list-style:none;padding:0;margin:14px 0 18px}
+.ruleDetails li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;border-top:3px solid;padding:9px 0;font-weight:500}
+.ruleDetails li i{font:800 40px/1 Barlow;color:var(--green)}
+.ruleDetails li b{font-size:34px}
+.ruleDetails .broken{background:#ffe3dc}
+.ruleDetails .broken i{color:#b92511}
 
 /* the dock: one scene, two trucks, one ticket */
-.arena{height:396px;display:grid;grid-template-columns:372px 492px 372px;gap:14px;justify-content:center;overflow:hidden;
+.arena{height:430px;display:grid;grid-template-columns:372px 492px 372px;gap:14px;justify-content:center;overflow:hidden;
   background:radial-gradient(circle at 50% 46%,#ffe762 0 430px,transparent 431px)}
-.side{position:relative;height:400px}
+.side{position:relative;height:434px}
 .arena:has(.s0.winner){background:repeating-conic-gradient(from 0deg at 34% 52%,#fffbe0 0 8deg,#ffda24 8deg 20deg) 0 0/394px 100% no-repeat,var(--yellow)}
 .arena:has(.s1.winner){background:repeating-conic-gradient(from 0deg at 66% 52%,#fffbe0 0 8deg,#ffda24 8deg 20deg) 100% 0/394px 100% no-repeat,var(--yellow)}
 .side>*{position:absolute}
-.seat{top:9px;left:10px;font-size:23px;font-weight:800;background:var(--seat);color:white;padding:3px 11px 5px;border:3px solid var(--ink)}
+.seat{top:9px;left:10px;font-size:25px;font-weight:800;background:var(--seat);color:white;padding:3px 11px 5px;border:3px solid var(--ink)}
 .side select{appearance:none;field-sizing:content;border:0;font-size:58px;line-height:1;height:60px;left:4px;top:42px;padding:0 34px 0 6px;max-width:362px;z-index:2;
   background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 14px top 29px/9px 9px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 5px top 29px/9px 9px no-repeat}
 .s1 .seat{left:auto;right:10px}
 .s1 select{left:auto;right:0}
 option{font-size:24px}
 .driver{inset:0}
-.driver .face{position:absolute;width:242px;height:277px;left:2px;top:97px}
-.s1 .driver .face{left:auto;right:4px}
-.total{position:absolute;right:4px;top:105px;width:140px;text-align:center;font-size:23px;font-weight:800;line-height:1}
-.s1 .total{right:auto;left:4px}
+.driver .face{position:absolute;width:240px;height:275px;left:-2px;top:122px}
+.s1 .driver .face{left:auto;right:0}
+.total{position:absolute;right:0;top:118px;width:140px;text-align:center;font-size:25px;font-weight:800;line-height:1}
+.s1 .total{right:auto;left:0}
 .total em{position:absolute;right:6px;top:-49px;font-style:normal;font-size:43px;line-height:1;padding:0 9px 4px;background:var(--green);color:white;border:3px solid var(--ink);transform:rotate(4deg);z-index:3}
 .s1 .total em{right:auto;left:6px;transform:rotate(-4deg)}
-.total b{display:block;font-size:112px;letter-spacing:-4px;line-height:.86;padding-bottom:5px}
+.total b{display:block;font-size:110px;letter-spacing:-4px;line-height:.86;padding-bottom:5px}
 .side .truck{width:366px;height:148px;left:0;bottom:-3px}
 .s1 .truck{left:auto;right:0}
-.capacity{right:2px;top:236px;width:146px;height:34px;padding-top:5px;background:var(--ink);color:white;font-size:21px;font-weight:800;text-align:center;white-space:nowrap;z-index:1}
+.capacity{right:2px;top:266px;width:146px;height:34px;padding-top:3px;background:var(--ink);color:white;font-size:24px;font-weight:800;text-align:center;white-space:nowrap;z-index:1}
 .s1 .capacity{right:auto;left:2px}
-.capacity b{color:var(--yellow);font-size:25px}
+.capacity b{color:var(--yellow);font-size:28px}
 .capacity i{position:absolute;right:0;top:-1px;transform:translateY(-100%);display:none}
 
-.ticket{position:relative;margin-top:9px;height:381px;background:white;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);text-align:center}
+.ticket{position:relative;margin-top:8px;height:416px;background:white;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);text-align:center}
 .ticket:before,.ticket:after{content:"";position:absolute;top:33px;width:18px;height:34px;border:4px solid var(--ink);background:var(--yellow);z-index:1}
 .ticket:before{left:-3px;border-left:0;border-radius:0 17px 17px 0;box-shadow:-2px 0 var(--yellow)}
 .ticket:after{right:-3px;border-right:0;border-radius:17px 0 0 17px;box-shadow:2px 0 var(--yellow)}
 .order{display:flex;justify-content:space-between;align-items:center;font-size:34px;font-weight:800;height:50px;padding:0 24px;border-bottom:4px dashed var(--ink)}
-.order>b{white-space:nowrap}
-.units{display:flex;gap:4px}
+.order>:is(b,span){white-space:nowrap}
+.order:has(i:nth-child(4)){font-size:31px}
+.units{display:flex;gap:3px}
 .units i{width:23px;height:23px;background:var(--yellow);border:3px solid var(--ink);box-shadow:inset -4px -4px #d79c00}
 .ruler{width:100%}
-.ticket .ruler{height:234px;margin:5px 0 0}
-.ruling{font-size:25px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;height:27px;line-height:25px;white-space:nowrap}
-.ruling.long{font-size:18px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
-.result{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 20px 3px;font-size:49px;font-weight:800;text-transform:uppercase;white-space:nowrap;background:var(--seat);color:white;border-top:4px solid var(--ink)}
-.result b{font-size:40px;line-height:.95}
-.result b.long{font-size:30px}
+.ticket .ruler{height:228px;margin:4px 0 0}
+.result{position:absolute;left:0;right:0;bottom:0;height:126px;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 12px;font-weight:800;text-transform:uppercase;background:var(--seat);color:white;border-top:4px solid var(--ink)}
+.ruling{font-size:44px;line-height:.91;text-wrap:balance;overflow-wrap:anywhere}
+.ruling.long{font-size:33px}
+.result strong{font-size:31px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result strong.long{font-size:23px}
 .result.sx{background:#e3e7eb;color:var(--ink)}
-.result.sx b{font-size:33px}
 
 .road{height:38px;background:var(--ink);color:#e9edf1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
 .road code{font:700 27px/1 Barlow,sans-serif;white-space:nowrap;text-align:center;color:#aab5c0}
@@ -68,17 +80,26 @@ option{font-size:24px}
 .transport button{font-size:18px}
 .transport [data-act=play]{background:var(--ink);color:white;min-width:120px;font-size:23px}
 .toolbar #scrub{flex:1;accent-color:var(--ink);cursor:pointer;min-width:60px}
-.toolbar [data-page]{background:var(--yellow)}
+[data-screen=arena] .toolbar{height:54px;gap:14px;background:var(--yellow);border-top:3px solid var(--ink);border-bottom:0;padding:0 18px}
+[data-screen=arena] :is(.transport button,.toolbar>button){height:42px;padding:2px 11px}
+[data-screen=arena] .transport [data-act=play]{min-width:108px;font-size:25px}
+.toolbar .phase{text-transform:uppercase;overflow:hidden;white-space:normal;max-width:158px;max-height:50px;line-height:.9;text-align:center;flex:none}
+#logTools{border:4px solid var(--ink);box-shadow:8px 8px var(--ink);padding:24px 28px}
+#logTools label{display:flex;align-items:center;gap:12px;margin:14px 0;font-weight:800}
+#logTools #scrub{width:380px;max-width:none}
+#logTools select{padding:4px 10px}
+#logTools button{margin-right:8px}
+#logTools [data-act=export]{background:var(--yellow)}
 
 /* the open book: gains in the winner's lane */
 .book{height:118px;background:#fff;padding:4px 14px 0 24px}
 .track{display:grid;grid-template-columns:262px repeat(30,1fr);position:relative;height:57px}
 .trackLabel{display:grid;grid-template-columns:104px 1fr;grid-template-rows:21px 21px;padding-right:8px;column-gap:8px;line-height:21px;font-size:21px;align-content:start;padding-top:1px;min-width:0}
-.trackLabel>b{grid-row:1/3;line-height:1;white-space:nowrap;align-self:center;font-size:23px}
-.trackLabel small{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.trackLabel>b{grid-row:1/3;line-height:1;white-space:nowrap;align-self:center;font-size:25px;line-height:.86}
+.trackLabel small{display:block;font-size:24px;font-weight:700}
 .lane{display:flex;justify-content:space-between;min-width:0;color:var(--seat);font-weight:800;gap:4px}
-.lane u{text-decoration:none;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}
-.lane strong{font-size:23px}
+.lane u{text-decoration:none;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:21px}
+.lane strong{font-size:25px}
 .track button{position:relative;padding:0;border:0;background:#fff;display:grid;grid-template-rows:21px 21px 14px;font-weight:800;line-height:1}
 .track button i{font-style:normal;font-size:21px;line-height:19px;border:1px solid #b9c0c8;border-left-width:0;background:#f3f5f7;letter-spacing:-.3px}
 .track button i+i{border-top:0}
@@ -90,12 +111,12 @@ option{font-size:24px}
 .track [aria-current=true] i:not(.won){background:var(--yellow)}
 .track em{position:absolute;bottom:0;right:0;background:var(--ink);color:var(--yellow);padding:0 2px;font:800 13px/14px Barlow}
 
-.highlights{display:grid;grid-template-columns:1fr 1fr;height:46px;border-top:3px solid var(--ink);background:var(--yellow)}
-.highlights button{padding:0 12px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;gap:12px;font-size:36px;letter-spacing:-.3px;white-space:nowrap;line-height:1}
+.highlights{display:flex;flex:1;min-width:0;height:100%;border:solid var(--ink);border-width:0 3px}
+.highlights button{flex:1 1 auto;min-width:0;padding:0 10px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;gap:9px;font-size:33px;letter-spacing:-.3px;white-space:nowrap;line-height:1}
 .highlights button+button{border-left:3px solid}
 .highlights button:hover{background:white}
 .highlights small{font-size:24px;font-weight:700}
-.highlights strong{font-size:36px}
+.highlights strong{font-size:38px;color:#004d2a}
 .highlights b{overflow:hidden;text-overflow:ellipsis}
 .highlights .face{width:54px;height:42px}
 

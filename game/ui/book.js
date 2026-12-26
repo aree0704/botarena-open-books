@@ -16,7 +16,7 @@ export function book(log, cursor, sealed, turn, name, replay=false) {
     const current = Math.floor(cursor/30)===p
     const latest = Math.min(p*30+29,cursor-Number(sealed))
     const scores = latest < 30*p ? [0,0] : log.entries[latest].bids.map(b=>b.score)
-    return '<div class="track '+(current?'active':'')+'"><div class="trackLabel"><b>PLAYING '+(p+1)+(p?'<small>SEATS SWAPPED</small>':'<small>30 ORDERS</small>')+'</b>'+
+    return '<div class="track '+(current?'active':'')+'"><div class="trackLabel"><b>PLAYING '+(p+1)+(p?'<small title="Same orders, seats swapped">SWAPPED</small>':'<small>30 ORDERS</small>')+'</b>'+
       log.entries[p*30].bids.map((b,s)=>'<span class="lane s'+s+'"><u>'+(s?'◆':'●')+' '+name(b.id)+'</u><strong>'+scores[s]+'</strong></span>').join('')+'</div>'+
       log.entries.slice(p*30,p*30+30).map((row,i)=>column(row,i+p*30)).join('')+'</div>'
   }).join('')+'</div>'

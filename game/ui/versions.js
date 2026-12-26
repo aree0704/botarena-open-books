@@ -115,7 +115,7 @@ export function fullCode(s) {
 }
 
 export function versions(s) {
-  const { x,y,delta,totals,rows,changed,seeds,count } = s.comparison
+  const { x,y,delta,totals,rows,changed,seeds,count,rules } = s.comparison
   const family = y.id+'1'===x.id
   const numbered=changed.map(({run,index},i)=>({run,index,i}))
   const changes=numbered.filter(({run})=>!s.filter||run.opp.id===s.filter)
@@ -124,7 +124,7 @@ export function versions(s) {
   const picks=highlights([...numbered],rows)
   const most=Math.max(1,...rows.flatMap(r=>r.scores))
   return '<div class="heading study"><h1 class="'+(title.length>30?'widest':title.length>18?'wideName':'')+'">'+title.replace(' → ',to)+'</h1>'+
-    '<section><small>TOTAL OVER '+seeds.length*rows.length+' DUELS</small><strong>'+totals.join(to)+'</strong></section>'+
+    '<section><small title="The rule check judged every order of both versions’ duels">'+seeds.length*rows.length+' DUELS EACH · RULES '+rules.passed+'/'+rules.total+(rules.ok?' ✓':' ×')+'</small><strong>'+totals.join(to)+'</strong></section>'+
     '<section class="delta '+(delta<0?'down':'')+'"><b>'+signed(delta)+'</b><small>'+summary+'</small></section></div>'+
     codePanel(s.comparison)+
     (s.list?'':'<div class="rivals">'+rows.map(row=>rivalBar(row,seeds.length,most)).join('')+'</div>')+

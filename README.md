@@ -12,13 +12,23 @@ Run `node serve.ts` with Node 22.18 or newer and open http://localhost:8080/ in 
 
 Use **1–5** to switch screens and **?** for help. In Arena and Replay, **Space** toggles playback, **← / →** step and **Home / End** jump to either end. Choose a bot by name and apply a numeric seed with Enter. Circles mark Seat 1 and diamonds mark Seat 2. The league leader and version difference below the live duel open those reports.
 
-**How to read the arena.** Each opened envelope holds up its bid and points at the exact place on the price ruler. Green is the valid range from cost + 1 to the ceiling. Crates of the current order are yellow, earlier ones carry their order number in the seat's colour. The dispatchers react to the log: a sealed bid, a win, a loss, a pass, or no room left for the order. The black road shows the whole input each bot received and the value it returned. **The open book** below lists all 60 orders. A block in a bot's lane is an order it won, with the points it earned, so each lane adds up to the score beside it. Hatched orders went to nobody. Click any order to inspect it.
+**How to read the arena.** Each opened envelope holds up its bid and points at the exact place on the price ruler. Green is the valid range from cost + 1 to the ceiling. Crates of the current order are yellow, earlier ones carry their order number in the seat's colour. The dispatchers react to the log: a sealed bid, a win, a loss, a pass, or no room left for the order. The foot of the ticket says in one sentence who wins and why, then what the winner spends and earns. The black road shows the whole input each bot received and the value it returned. **Log** opens export, import, playback speed and an entry slider. **The open book** below lists all 60 orders. A block in a bot's lane is an order it won, with the points it earned, so each lane adds up to the score beside it. Hatched orders went to nobody. Click any order to inspect it.
 
 ## Rules and replay
 
 Each seed from 0 through 999999 produces 30 orders with sizes 1–5 and ceilings 8–28. Each bot starts each playing with 24 units. A pass is null. A valid bid is a whole number strictly above three times the size, at most the ceiling, with enough capacity for the order. Other returns and exceptions are recorded as invalid. Lowest valid bid wins. **Seat 1 wins equal valid bids.** Without a valid bid the order stays unassigned. The winner spends the units and scores its bid minus cost.
 
 The same orders run again with seats swapped and fresh capacity. Each bot keeps its combined score. Higher total wins and equal totals draw. The star marks where the final leader last took the lead, or where a final draw was last restored. No star means level throughout.
+
+**Rule check.** `game/rules/check-every-order.js` is a second judge. It imports nothing and never calls the engine or a bot. It reads a finished log and decides all 60 orders again under five headings:
+
+1. **Valid**: a whole number above 3 × size, at most the ceiling, and the order fits.
+2. **Winner**: lowest valid bid, equal bids to Seat 1, no valid bid to nobody.
+3. **Earns**: bid minus cost for the winner, nothing for the other. Scores, totals and the duel winner add up.
+4. **Space**: falls by the size, never below 0, 24 again at the start of playing 2.
+5. **Same**: playing 2 has the same orders in the same sequence with the seats swapped.
+
+The badge is green only at 60/60. Click it for the count per rule and a button to each order that breaks one. Replay lists the five answers with their numbers for the order shown, and in **What if** those of the changed duel. The league and the version comparison send every duel through the same check. The rule check and the hash answer different questions: a forged log that still obeys the rules passes the check and fails the hash comparison.
 
 Replay compares both outcomes for the same order. Click either outcome to switch playing. The advice gives the highest bid that would win against the actual opposing offer when possible. **Bots & Log** offers bot selection, the final result and JSON files. **Copy Link** stores the bot IDs, seed and entry in the URL fragment.
 
@@ -80,6 +90,7 @@ A module runs with page privileges. Only use trusted code. There is no isolation
 - `node tools/verify.mjs` captures all four screenshots, runs every check side by side in about a minute and compares two hand-ins. `node tools/check.mjs` runs the checks alone, `node tools/check.mjs quick` a shorter set. Browser scripts use Node WebSocket and a local Chromium headless shell in the Playwright cache.
 - `node tests/code-diff.mjs` checks that Taktik v2 differs by one line, that both sources can be read back from the difference, and that the lead chart ends on the totals.
 - `node tests/engine.mjs` covers boundaries, tied seats, visibility, 200 generated seeds, SHA-256 vectors, another Node process, tampering, league totals and independent version checks.
+- `node tests/rule-check.mjs` runs the second judge over 26,640 orders, among them 144 pairs of bots that return invalid values, then forges a log in 16 ways and expects the right rule and order each time. In Chrome it turns the badge red by importing a log with one changed gain.
 - `node tests/scene.mjs` checks the drawings against the log on 120 orders: lane sums, new crates, faces, the printed call, the exported file, league stacks and the change map.
 - `node tests/clear-screens.mjs` checks that the two Taktik sample files answer like the built-in versions on all 78,750 inputs, and that the three beats, league figures, bars, loaded file name, call and map equal the engine at three window widths.
 - `node tests/what-if.mjs` tests unchanged hashes, invalid bids, later capacity and the winning reversal. `node tests/totals.mjs` checks both version totals against every rival and order.

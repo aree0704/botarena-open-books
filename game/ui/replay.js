@@ -4,6 +4,7 @@ import { botMenu, seedControl, transport, mood } from './arena.js'
 import { book } from './book.js'
 import { face } from './dispatchers.js'
 import { trialSummary } from './what-if.js'
+import { ruleBadge, ruleLines } from './rule-check.js'
 
 export function proofDetails(s) {
   const {original, repeated, match, first} = s.proof
@@ -47,6 +48,7 @@ export function replay(s) {
     (sealed?'':advice(loser)+(winner||ceiling<=cost?'':advice(1)))+
     '<div class="running">'+bids.map((b,i)=>'<b class="s'+i+'">'+(i?'◆':'●')+' '+s.name(b.id)+' · '+(sealed?b.before:b.capacity)+' left · '+(b.total-(sealed&&winner===i+1?gain:0))+' pts</b>').join('')+'</div></section>'+
     '<div class="teller">'+face(bids[speaker].id,speaker,mood(row,speaker,sealed))+'</div></main>'+
+    (story?'':'<div class="ruleStrip">'+ruleBadge(s.rules,'RULES')+'<ul>'+(sealed?'<li>THE FIVE CHECKS OPEN WITH THE BIDS</li>':ruleLines(row,s.rules.rows[cursor]))+'</ul></div>')+
     (story?trialSummary(s):'')+
     '<div class="toolbar">'+transport(s)+'<b>'+(cursor+1)+' / 60</b>'+
     (story?'<button data-act="card" title="Envelopes, price ruler and reason of this order">ORDER CARD</button><button data-act="what">CHANGE BID</button><button data-act="restore">↶ ORIGINAL</button><button data-act="rerun">RE-RUN</button>':
